@@ -236,6 +236,30 @@ textarea.ent{min-height:64px;resize:vertical}
 .linha .d{color:var(--tinta-3);font-size:.86em}
 .l-viagem{grid-template-columns:96px minmax(0,2.2fr) minmax(0,1.3fr) 118px 110px 100px}
 .l-viagem .num{text-align:right;font-weight:600}
+.lug-corpo{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+.lug-mapa{display:flex;flex-direction:column;gap:8px;max-width:calc(7 * var(--q) + 18px);--q:clamp(30px,4.6vh,46px)}
+.mapa-uf{display:grid;grid-template-columns:repeat(7,var(--q));grid-template-rows:repeat(7,var(--q));gap:3px}
+.mapa-uf .uf{border:1px solid var(--linha);border-radius:6px;background:var(--sup);color:var(--tinta-3);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;line-height:1.15;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.mapa-uf .uf b{font-size:12px}
+.mapa-uf .uf:disabled{cursor:default}
+.mapa-uf .uf.n1{background:color-mix(in srgb,var(--marca) 16%,var(--sup));color:var(--tinta)}
+.mapa-uf .uf.n2{background:color-mix(in srgb,var(--marca) 34%,var(--sup));color:var(--tinta)}
+.mapa-uf .uf.n3{background:color-mix(in srgb,var(--marca) 62%,var(--sup));color:var(--sobre-marca);border-color:transparent}
+.mapa-uf .uf.n4{background:var(--marca);color:var(--sobre-marca);border-color:transparent}
+.mapa-uf .uf.sel{outline:2px solid var(--tinta);outline-offset:1px}
+.mapa-pe{display:flex;gap:6px;flex-wrap:wrap}
+.mapa-pe .so-celular{display:none}
+.lug-mapa-j{display:flex;justify-content:center;--q:clamp(30px,10vw,42px)}
+.lug-mapa-j .mapa-uf .uf span{display:inline}
+.l-lugar{grid-template-columns:46px minmax(0,1.2fr) minmax(0,2fr) 104px}
+.l-lugar .num{text-align:right;font-weight:600}
+.l-lugar .etq svg,.mapa-pe svg{width:14px;height:14px}
+.datas{display:flex;flex-wrap:wrap;gap:4px}
+.l-visita{grid-template-columns:150px minmax(0,1fr) auto;border-radius:8px;border-top:1px solid var(--linha)}
+@media (max-width:900px){.lug-corpo{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}.lug-mapa{--q:clamp(22px,5.4vw,32px);flex-direction:row;flex-wrap:wrap;align-items:flex-end;max-width:none}.lug-mapa>.peq{display:none}.mapa-uf .uf span{display:none}.l-lugar{grid-template-columns:40px minmax(0,1fr) 92px}.l-lugar .c-datas{display:none}}
+@media (max-width:560px){.lug-mapa>.mapa-uf{display:none}.mapa-pe .so-celular{display:inline-flex}}
+@media (max-width:560px){.l-visita{grid-template-columns:110px minmax(0,1fr)}.l-visita>:last-child{display:none}}
+@media (max-height:620px){.lug-mapa{display:none}}
 .trecho{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trecho svg{width:14px;height:14px;color:var(--tinta-3);flex:none}
 @media (max-width:1100px){.l-viagem{grid-template-columns:92px minmax(0,1fr) 110px 100px}.l-viagem .c-trecho,.l-viagem .c-sol{display:none}}
@@ -863,6 +887,7 @@ const IC = {
   haltere: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>', pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   navegar: '<path d="m3 11 19-9-9 19-2-8z"/>', copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
   compartilhar: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  pino: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   alvo: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>', globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', filtro: '<path d="M3 5h18M6 12h12M10 19h4"/>',
 };
 const ic = (n, t) => `<svg viewBox="0 0 24 24" ${t ? `width="${t}" height="${t}"` : ''} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
@@ -933,6 +958,7 @@ const E = {
     inicio: {preset: '16', de: '', ate: ''},
     lembretes: {busca: '', preset: '', de: '', ate: '', situacao: 'ativos'},
     viagens: {busca: '', preset: '', de: '', ate: '', situacao: '', ordem: 'asc', quem: 'presidente'},
+    lugares: {busca: '', preset: '', de: '', ate: '', quem: 'todos', uf: ''},
     log: {busca: '', preset: 'ult-7', de: '', ate: '', usuario: '', categoria: ''},
     bodytech: {busca: '', uf: '', cidade: '', mostrar: ''},
     personais: {busca: '', uf: '', academia: '', mostrar: '', termo: ''},
@@ -978,6 +1004,8 @@ async function aplicarFiltro(t, campo, valor) {
   if ((t === 'lembretes' || t === 'inicio') && f.de && (!E.carregadoDesde || f.de < E.carregadoDesde)) await carregarTudo();
   if (t === 'log') { await buscarLog(); }
   if (t === 'viagens' && campo === 'quem') { f.situacao = ''; TELAS.viagens.montar(); }
+  if (t === 'lugares' && campo === 'quem') { f.uf = ''; TELAS.lugares.montar(); }
+  if (t === 'lugares' && campo === 'uf') TELAS.lugares.montar();
   conteudoAtual();
 }
 let tBusca;
@@ -985,7 +1013,7 @@ document.addEventListener('change', ev => { const el = ev.target.closest('[data-
 document.addEventListener('input', ev => { const el = ev.target.closest('[data-f="busca"]'); if (!el) return; const t = el.closest('[data-filtro]').dataset.filtro; clearTimeout(tBusca); tBusca = setTimeout(() => aplicarFiltro(t, 'busca', el.value), t === 'log' ? 400 : 200); });
 function contarFiltros(t) { const f = E.F[t]; return ['preset', 'situacao', 'usuario', 'categoria'].filter(k => f[k] && !(t === 'inicio' && f[k] === '16') && !(t === 'lembretes' && k === 'situacao' && f[k] === 'ativos') && !(t === 'log' && f[k] === 'ult-7')).length; }
 function abrirFiltros(t) {
-  const corpo = ({lembretes: filtrosLembretes, viagens: filtrosViagens, log: filtrosLog, bodytech: filtrosBodytech, personais: filtrosPersonais, inicio: () => campoPeriodo('inicio', OPC.inicio)})[t]();
+  const corpo = ({lembretes: filtrosLembretes, viagens: filtrosViagens, lugares: filtrosLugares, log: filtrosLog, bodytech: filtrosBodytech, personais: filtrosPersonais, inicio: () => campoPeriodo('inicio', OPC.inicio)})[t]();
   abrirJanela({titulo: 'Filtros', larg: 420, compacta: true, corpo: `<div data-filtro="${t}" class="grade-form" style="grid-template-columns:1fr">${corpo}</div>`, rodape: `<button class="btn prim" data-acao="fechar">Ver resultado</button>`});
 }
 
@@ -1083,7 +1111,7 @@ const ehAdmin = () => E.eu && E.eu.perfil === 'admin';
 async function sair() { try { await sb.rpc('registrar_evento', {p_acao: 'logout'}); } catch (e) {} clearInterval(E.timer); await sb.auth.signOut(); E.eu = null; mostrarLogin(); }
 
 /* ============================== Navegação ============================== */
-const ABAS = [{id: 'inicio', nome: 'Início', i: 'inicio'}, {id: 'agenda', nome: 'Agenda do dia', curto: 'Agenda', i: 'agenda'}, {id: 'lembretes', nome: 'Lembretes', i: 'sino'}, {id: 'viagens', nome: 'Viagens', i: 'aviao'}, {id: 'bodytech', nome: 'Bodytech', i: 'haltere'}, {id: 'personais', nome: 'Personais', i: 'personal'}, {id: 'admin', nome: 'Administração', curto: 'Admin', i: 'escudo', admin: true}];
+const ABAS = [{id: 'inicio', nome: 'Início', i: 'inicio'}, {id: 'agenda', nome: 'Agenda do dia', curto: 'Agenda', i: 'agenda'}, {id: 'lembretes', nome: 'Lembretes', i: 'sino'}, {id: 'viagens', nome: 'Viagens', i: 'aviao'}, {id: 'lugares', nome: 'Lugares visitados', curto: 'Lugares', i: 'pino'},{id: 'bodytech', nome: 'Bodytech', i: 'haltere'}, {id: 'personais', nome: 'Personais', i: 'personal'}, {id: 'admin', nome: 'Administração', curto: 'Admin', i: 'escudo', admin: true}];
 function montarNav() {
   const abas = ABAS.filter(a => !a.admin || ehAdmin());
   $('#nav').innerHTML = abas.map(a => (a.admin ? '<div class="nav-sep"></div>' : '') + `<button class="nav-item" data-aba="${a.id}" title="${a.nome}">${ic(a.i)}<span class="txt">${a.nome}</span><span class="cont oculto" data-cont="${a.id}"></span></button>`).join('');
@@ -2036,6 +2064,7 @@ const excluidosSispad = () => new Set(E.sispadPessoas.filter(p => p.incluir === 
 function viagensDeQuem(quem = E.F.viagens.quem) {
   if (quem === 'presidente') return E.viagens;
   const fora = excluidosSispad(), cons = E.viagensTodas.filter(v => v.grupo === 'conselheiro_federal' && !fora.has(v.id_pessoa_sispad));
+  if (quem === 'todos') return E.viagens.concat(cons);
   return quem === 'conselheiros' ? cons : cons.filter(v => v.id_pessoa_sispad === quem.slice(2));
 }
 function rotuloPapel(p) {
@@ -2043,14 +2072,15 @@ function rotuloPapel(p) {
   if (p.na_lista_oficial) return p.papel_oficial || 'lista oficial';
   return 'não consta na lista oficial';
 }
-function opcoesQuem() {
-  const f = E.F.viagens, cons = E.viagensTodas.filter(v => v.grupo === 'conselheiro_federal');
+function opcoesQuem(f = E.F.viagens) {
+  const cons = E.viagensTodas.filter(v => v.grupo === 'conselheiro_federal');
   const cont = id => cons.filter(v => v.id_pessoa_sispad === id).length;
   const fora = excluidosSispad();
   const lista = E.sispadPessoas.filter(p => p.grupo === 'conselheiro_federal' && !fora.has(p.id_pessoa_sispad));
   const grupo = (titulo, l) => l.length ? `<optgroup label="${titulo}">${l.map(p => `<option value="p:${esc(p.id_pessoa_sispad)}" ${f.quem === 'p:' + p.id_pessoa_sispad ? 'selected' : ''}>${esc(p.nome)} · ${cont(p.id_pessoa_sispad)}</option>`).join('')}</optgroup>` : '';
   const ord = l => l.sort((a, b) => a.nome.localeCompare(b.nome));
-  return `<option value="presidente" ${f.quem === 'presidente' ? 'selected' : ''}>Presidente: Vinicius Marchese · ${E.viagens.length}</option>
+  return `${f === E.F.lugares ? `<option value="todos" ${f.quem === 'todos' ? 'selected' : ''}>Presidente e conselheiros federais · ${viagensDeQuem('todos').length}</option>` : ''}
+    <option value="presidente" ${f.quem === 'presidente' ? 'selected' : ''}>Presidente: Vinicius Marchese · ${E.viagens.length}</option>
     <option value="conselheiros" ${f.quem === 'conselheiros' ? 'selected' : ''}>Conselheiros federais (todos) · ${viagensDeQuem('conselheiros').length}</option>
     ${grupo('Titulares (lista oficial do Confea)', ord(lista.filter(p => p.na_lista_oficial && /^Titular/.test(p.papel_oficial || ''))))}
     ${grupo('Suplentes (lista oficial do Confea)', ord(lista.filter(p => p.na_lista_oficial && /^Suplente/.test(p.papel_oficial || ''))))}
@@ -2116,6 +2146,98 @@ TELAS.viagens = {
       `<div class="vazio">${ic('aviao')}<div>${base.length ? 'Nenhuma viagem com esses filtros.' : deCons ? 'Ainda não há viagens de conselheiros federais. Elas aparecem depois que o banco for atualizado (supabase/08_conselheiros.sql) e o robô rodar.' : 'Ainda não há viagens. Elas aparecem depois da primeira execução do robô do SISPAD (sispad_supabase.py).'}</div></div>`);
   },
 };
+/* ============================== LUGARES VISITADOS ============================== */
+/* Estados e municípios de destino das viagens (campo destino do SISPAD, "Cidade - UF"), com as datas já ajustadas
+   por periodoViagem (seção 9.3.1). Viagem cancelada fica de fora. Destino com sigla que não é UF do Brasil vai para "Exterior". */
+// UF_NOME (nomes dos estados) é o mesmo da tela Personais, declarado mais abaixo.
+const UF_GRADE = {RR: [1, 0], AP: [3, 0], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1], AC: [0, 2], RO: [1, 2], MT: [2, 2], TO: [3, 2], PI: [4, 2], PB: [5, 2],
+  MS: [2, 3], GO: [3, 3], DF: [4, 3], PE: [5, 3], AL: [6, 3], PR: [2, 4], SP: [3, 4], MG: [4, 4], BA: [5, 4], SE: [6, 4], SC: [2, 5], RJ: [4, 5], ES: [5, 5], RS: [2, 6]};
+const nomeUF = uf => UF_NOME[uf] || (uf === 'EX' ? 'Exterior' : 'Destino não informado');
+function lugarDe(v) {
+  const d = String(v.destino || '').trim(), m = /^(.*?)\s*-\s*([A-Za-z]{2})$/.exec(d);
+  if (!d) return {uf: '?', cidade: 'Destino não informado', chave: '?|'};
+  if (m && UF_NOME[m[2].toUpperCase()]) { const uf = m[2].toUpperCase(); return {uf, cidade: m[1].trim(), chave: uf + '|' + normal(m[1])}; }
+  return {uf: 'EX', cidade: d, chave: 'EX|' + normal(d)};
+}
+function viagensLugares(semUF) {
+  const f = E.F.lugares, b = normal(f.busca);
+  return viagensDeQuem(f.quem).filter(v => {
+    if (/cancel/i.test(v.situacao_solicitacao || '') || /cancel/i.test(v.situacao_processo || '')) return false;
+    const p = periodoViagem(v);
+    if ((f.de || f.ate) && !p.ida) return false;
+    if (f.de && (p.volta || p.ida) < f.de) return false; if (f.ate && p.ida > f.ate) return false;
+    if (!semUF && f.uf && lugarDe(v).uf !== f.uf) return false;
+    if (b && !normal([v.destino, v.beneficiario, v.titulo_evento, v.codigo_solicitacao].join(' ')).includes(b)) return false;
+    return true;
+  });
+}
+function municipios(l) {
+  const m = {};
+  for (const v of l) { const g = lugarDe(v); (m[g.chave] = m[g.chave] || {...g, viagens: []}).viagens.push(v); }
+  return Object.values(m).map(x => { const idas = x.viagens.map(v => periodoViagem(v).ida).filter(Boolean).sort(); return {...x, primeira: idas[0] || '', ultima: idas[idas.length - 1] || ''}; })
+    .sort((a, b) => (a.uf === '?') - (b.uf === '?') || (a.uf === 'EX') - (b.uf === 'EX') || nomeUF(a.uf).localeCompare(nomeUF(b.uf)) || a.cidade.localeCompare(b.cidade));
+}
+const dataCurta = iso => iso ? dataBR(iso).slice(0, 6) + iso.slice(2, 4) : '';
+const textoDatas = p => !p.ida ? 'sem data no SISPAD' : p.volta && p.volta !== p.ida ? `${dataBR(p.ida).slice(0, 5)} a ${dataCurta(p.volta)}` : dataCurta(p.ida);
+function opcLugares() { const anos = [...new Set(viagensDeQuem(E.F.lugares.quem).map(v => (periodoViagem(v).ida || '').slice(0, 4)).filter(Boolean))].sort().reverse(); return [['', 'Todas'], ['mes', 'Este mês'], ['mes-ant', 'Mês passado'], ['ult-365', 'Últimos 12 meses'], ...anos.map(a => ['ano:' + a, 'Ano ' + a]), ['custom', 'Escolher datas…']]; }
+const filtrosLugares = () => { const ufs = [...new Set(viagensLugares(true).map(v => lugarDe(v).uf))].sort((a, b) => nomeUF(a).localeCompare(nomeUF(b)));
+  return `<label class="campo"><span>Estado</span><select class="ent" data-f="uf"><option value="">Todos</option>${ufs.map(u => `<option value="${u}" ${E.F.lugares.uf === u ? 'selected' : ''}>${esc(nomeUF(u))}</option>`).join('')}</select></label>${campoPeriodo('lugares', opcLugares())}`; };
+TELAS.lugares = {
+  montar() {
+    $('#principal').innerHTML = `
+      <div class="topo"><div><h1>Lugares visitados</h1><div class="sub" id="lug-sub"></div></div>
+        <div class="acoes"><button class="btn icone" data-acao="recarregar" title="Atualizar" aria-label="Atualizar">${ic('atualizar')}</button></div></div>
+      <div class="kpis" id="lug-kpis"></div>
+      <div class="filtros" data-filtro="lugares">
+        <label class="campo via-quem"><span>De quem</span><select class="ent" data-f="quem">${opcoesQuem(E.F.lugares)}</select></label>
+        <label class="busca campo"><span class="sr">Buscar</span>${ic('busca')}<input class="ent" data-f="busca" placeholder="Cidade, nome, evento, SOL…" value="${esc(E.F.lugares.busca)}"></label>
+        <span class="f-extra" style="display:contents">${filtrosLugares()}</span>
+        <button class="btn btn-filtros" data-acao="filtros" data-t="lugares">${ic('filtro')}Filtros<span class="etq marca" id="lug-nf"></span></button>
+      </div>
+      <div class="lug-corpo"><div class="lug-mapa" id="lug-mapa"></div>${areaPag('lugares', 'lista')}</div>`;
+  },
+  conteudo() {
+    const f = E.F.lugares, todas = viagensLugares(true), l = f.uf ? todas.filter(v => lugarDe(v).uf === f.uf) : todas, hj = hojeISO();
+    const porUF = {}; todas.forEach(v => { const u = lugarDe(v).uf; (porUF[u] = porUF[u] || []).push(v); });
+    const mun = municipios(l), munBR = municipios(todas).filter(m => UF_NOME[m.uf]), ufsBR = Object.keys(porUF).filter(u => UF_NOME[u]);
+    const ex = porUF.EX || [], idas = l.map(v => periodoViagem(v).ida).filter(Boolean).sort(), voltas = l.map(v => periodoViagem(v).volta).filter(Boolean).sort();
+    const topo = ufsBR.sort((a, b) => porUF[b].length - porUF[a].length)[0];
+    $('#lug-sub').innerHTML = `Destino de cada viagem no SISPAD${f.uf ? ` · ${esc(nomeUF(f.uf))}` : ''} · ${(n => n ? `${n} viage${n === 1 ? 'm cancelada fica' : 'ns canceladas ficam'} de fora` : 'nenhuma viagem cancelada')(viagensDeQuem(f.quem).filter(v => /cancel/i.test(v.situacao_solicitacao || '') || /cancel/i.test(v.situacao_processo || '')).length)}`;
+    $('#lug-kpis').innerHTML = `<div class="kpi"><div class="r">Estados visitados</div><div class="v">${ufsBR.length} <span class="peq suave">de 27</span></div><div class="x">${topo ? `mais viagens: ${esc(nomeUF(topo))} (${porUF[topo].length})` : 'nenhum'}</div></div>
+      <div class="kpi"><div class="r">Municípios no Brasil</div><div class="v">${munBR.length}</div><div class="x">${ex.length ? `${municipios(ex).length} cidade(s) no exterior` : 'nenhuma cidade no exterior'}</div></div>
+      <div class="kpi"><div class="r">Viagens${f.uf ? ' no estado' : ''}</div><div class="v">${l.length}</div><div class="x">${nPessoas(l)} pessoa${nPessoas(l) === 1 ? '' : 's'} · ${l.filter(v => (periodoViagem(v).ida || '') > hj).length} previstas</div></div>
+      <div class="kpi"><div class="r">Período</div><div class="v">${idas.length ? `${dataCurta(idas[0])}` : '—'}</div><div class="x">${idas.length ? `até ${dataCurta(voltas[voltas.length - 1] || idas[idas.length - 1])}` : 'sem viagens'}</div></div>`;
+    const max = Math.max(1, ...Object.values(porUF).map(x => x.length)), nivel = n => n ? Math.max(1, Math.ceil(4 * Math.log(n + 1) / Math.log(max + 1))) : 0;
+    const qtd = n => `${n} viage${n === 1 ? 'm' : 'ns'}`;
+    E.lugMapa = `<div class="mapa-uf" role="group" aria-label="Viagens por estado">${Object.entries(UF_GRADE).map(([u, [c, r]]) => { const n = (porUF[u] || []).length, nm = n ? municipios(porUF[u]).length : 0;
+        return `<button class="uf n${nivel(n)} ${f.uf === u ? 'sel' : ''}" style="grid-column:${c + 1};grid-row:${r + 1}" ${n ? `data-acao="lugar-uf" data-uf="${u}"` : 'disabled'} title="${esc(nomeUF(u))}: ${n ? `${qtd(n)}, ${nm} município${nm === 1 ? '' : 's'}` : 'nenhuma viagem'}"><b>${u}</b><span>${n || ''}</span></button>`; }).join('')}</div>`;
+    $('#lug-mapa').innerHTML = `${E.lugMapa}
+      <div class="mapa-pe"><button class="btn mini so-celular" data-acao="lugar-mapa">${ic('pino')}Ver no mapa</button>${ex.length ? `<button class="btn mini ${f.uf === 'EX' ? 'prim' : ''}" data-acao="lugar-uf" data-uf="EX">${ic('globo')}Exterior · ${ex.length}</button>` : ''}${(porUF['?'] || []).length ? `<button class="btn mini ${f.uf === '?' ? 'prim' : ''}" data-acao="lugar-uf" data-uf="?">Sem destino · ${porUF['?'].length}</button>` : ''}${f.uf ? `<button class="btn fant mini" data-acao="lugar-uf" data-uf="">${ic('x')}Todos os estados</button>` : ''}</div>
+      <div class="peq suave">Cor mais forte: mais viagens. Clique no estado para ver os municípios.</div>`;
+    const nf = contarFiltros('lugares') + (f.uf ? 1 : 0); $('#lug-nf').textContent = nf || ''; $('#lug-nf').classList.toggle('oculto', !nf);
+    paginar('lugares', mun, m => { const ps = m.viagens.map(periodoViagem).sort((a, b) => (b.ida || '').localeCompare(a.ida || '')), np = nPessoas(m.viagens);
+      return `<div class="linha l-lugar clic" data-acao="ver-lugar" data-k="${esc(m.chave)}" tabindex="0" role="button">
+        <div><span class="etq marca">${m.uf === '?' ? '—' : m.uf === 'EX' ? ic('globo') : m.uf}</span></div>
+        <div><div class="t reticencias">${esc(m.cidade)}</div><div class="d">${esc(nomeUF(m.uf))}${m.ultima ? ` · ${m.primeira === m.ultima ? 'em' : 'última ida em'} ${dataCurta(m.ultima)}` : ''}</div></div>
+        <div class="c-datas"><div class="datas">${ps.slice(0, 4).map(p => `<span class="etq ${(p.ida || '') > hj ? 'marca' : ''}">${esc(textoDatas(p))}</span>`).join('')}${ps.length > 4 ? `<span class="etq">+${ps.length - 4}</span>` : ''}</div></div>
+        <div class="num">${qtd(m.viagens.length)}<div class="d">${np} pessoa${np === 1 ? '' : 's'}</div></div></div>`; },
+      `<div class="vazio">${ic('pino')}<div>${viagensDeQuem(f.quem).length ? 'Nenhum lugar com esses filtros.' : 'Ainda não há viagens de quem está escolhido.'}</div></div>`);
+  },
+};
+function verLugar(chave) {
+  const l = viagensLugares(true).filter(v => lugarDe(v).chave === chave); if (!l.length) return;
+  const g = lugarDe(l[0]), hj = hojeISO();
+  const ord = l.slice().sort((a, b) => (periodoViagem(b).ida || '').localeCompare(periodoViagem(a).ida || ''));
+  const idas = ord.map(v => periodoViagem(v).ida).filter(Boolean), np = nPessoas(l);
+  const linha = v => { const p = periodoViagem(v), cons = v.grupo === 'conselheiro_federal', pes = cons ? pessoaSispad(v.id_pessoa_sispad) : null;
+    return `<div class="linha clic l-visita" data-acao="ver-viagem" data-id="${v.id}" tabindex="0" role="button">
+      <div><div class="t">${esc(textoDatas(p))}</div>${(p.ida || '') > hj ? '<span class="etq marca">prevista</span>' : ''}${p.obs ? `<div class="d" title="${esc(p.obs)}">data ajustada</div>` : ''}</div>
+      <div><div class="t reticencias">${esc(v.beneficiario || 'Presidente')}</div><div class="d reticencias">${esc(cons ? rotuloPapel(pes) || 'conselheiro federal' : 'Presidente')} · ${esc(v.titulo_evento || '')}</div></div>
+      <div class="peq suave">${esc(v.codigo_solicitacao || v.requisicao || '')}</div></div>`; };
+  abrirJanela({titulo: g.uf === 'EX' ? `${g.cidade} (exterior)` : g.uf === '?' ? g.cidade : `${g.cidade} - ${g.uf}`, larg: 760,
+    sub: `${l.length} viage${l.length === 1 ? 'm' : 'ns'} · ${np} pessoa${np === 1 ? '' : 's'}${idas.length ? ` · ${esc(textoPeriodo(idas[idas.length - 1], idas[0]))}` : ''} · da mais recente para a mais antiga`,
+    corpo: ord.map(linha).join(''), rodape: '<span class="peq suave esq">Clique numa viagem para ver a ficha completa.</span><button class="btn" data-acao="fechar">Fechar</button>'});
+}
 const etqDT = v => { const t = situacaoDT(v).tipo; return t === 'nao_marcado' ? ' <span class="etq alerta" title="' + DT_TEXTO.nao_marcado + '">DT não marcado</span>' : t === 'sem' ? ' <span class="etq erro" title="' + DT_TEXTO.sem + '">sem DT</span>' : ''; };
 function verViagem(id, aba = 'resumo') {
   const v = E.viagensTodas.find(x => x.id == id); if (!v) return;
@@ -3100,7 +3222,7 @@ const ACOES = {
   'status-lembrete': d => mudarStatus(d.id, d.s),
   'historico-lembrete': d => { const l = E.lembretes.find(x => x.id == d.id); abrirHistorico('lembretes', d.id, l && l.titulo); },
   'historico': d => abrirHistorico(d.t, d.id, d.titulo), 'restaurar': d => restaurar(d.v, d.e),
-  'ver-viagem': d => verViagem(d.id), 'lista-conselheiros': () => listaConselheiros(), 'pessoa-incluir': d => definirInclusao(d.id, d.v === '1'), 'via-quem': d => { E.F.viagens.quem = d.q; E.F.viagens.situacao = ''; E.pag.viagens = 0; fecharJanela(); TELAS.viagens.montar(); conteudoAtual(); }, 'viagem-aba': d => verViagem(d.id, d.a), 'exportar-viagens': exportarViagens, 'exportar-viagens-csv': exportarViagensCSV, 'baixar-excel-inicio': baixarExcelInicio, 'ordem-viagens': ordemViagens, 'exportar-lembretes': exportarLembretes,
+  'ver-viagem': d => verViagem(d.id), 'ver-lugar': d => verLugar(d.k), 'lugar-uf': d => { fecharJanela(); aplicarFiltro('lugares', 'uf', E.F.lugares.uf === d.uf ? '' : d.uf); }, 'lugar-mapa': () => abrirJanela({titulo: 'Viagens por estado', sub: 'Cor mais forte: mais viagens. Toque no estado para ver os municípios.', larg: 420, compacta: true, corpo: `<div class="lug-mapa-j">${E.lugMapa}</div>`, rodape: '<button class="btn" data-acao="fechar">Fechar</button>'}), 'lista-conselheiros': () => listaConselheiros(), 'pessoa-incluir': d => definirInclusao(d.id, d.v === '1'), 'via-quem': d => { E.F.viagens.quem = d.q; E.F.viagens.situacao = ''; E.pag.viagens = 0; fecharJanela(); TELAS.viagens.montar(); conteudoAtual(); }, 'viagem-aba': d => verViagem(d.id, d.a), 'exportar-viagens': exportarViagens, 'exportar-viagens-csv': exportarViagensCSV, 'baixar-excel-inicio': baixarExcelInicio, 'ordem-viagens': ordemViagens, 'exportar-lembretes': exportarLembretes,
   'sub-admin': d => { E.subAdmin = d.s; TELAS.admin.montar(); }, 'mais-log': async () => { await buscarLog(true); SUB.atividades.conteudo(); }, 'exportar-log': exportarLog, 'ver-atividade': d => verAtividade(d.id),
   'novo-usuario': novoUsuario, 'editar-usuario': d => editarUsuario(d.id), 'salvar-usuario': (d, b) => salvarUsuario(d.id, b),
   'gerar-senha': d => { const i = d.alvo ? $('#' + d.alvo) : $('#form-usuario [name=senha]'); i.value = gerarSenha(); i.select(); },
