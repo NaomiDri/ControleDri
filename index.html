@@ -304,6 +304,7 @@ textarea.ent{min-height:64px;resize:vertical}
 .janela .j-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 10px;flex:none}
 .janela .j-cab .sub{font-size:.86em;color:var(--tinta-3);margin-top:2px}
 .janela .j-corpo{flex:1;min-height:0;padding:4px 16px 12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.janela .j-corpo>.cartao{flex:none}
 .janela.alta .j-corpo{overflow:hidden}
 .janela .j-rod{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px 14px;flex-wrap:wrap;flex:none;border-top:1px solid var(--linha)}
 .janela .j-rod .esq{margin-right:auto}
@@ -1029,6 +1030,23 @@ function msgErro(e) {
 }
 async function rpc(nome, args) { const {data, error} = await sb.rpc(nome, args || {}); if (error) throw error; return data; }
 async function q(p) { const {data, error} = await p; if (error) throw error; return data; }
+/* Lê a consulta inteira em blocos, porque a API corta cada resposta em 1.000 linhas. A chave primária desempata a ordem entre os blocos.
+   O 1º bloco traz a contagem; os outros vão em paralelo. No fim confere linhas e chaves: ou vem tudo, ou dá erro. */
+const BLOCO_API = 1000;
+async function lerEmBlocos(tabela, {nome = '', colunas = '*', filtro = c => c, chave = 'id', teto = Infinity} = {}) {
+  const incompleta = () => Object.assign(new Error(`A lista${nome && ' de ' + nome} veio incompleta. Tente de novo.`), {incompleta: true});
+  const bloco = async ini => {
+    const {data, error, count, status} = await filtro(sb.from(tabela).select(colunas, ini ? {} : {count: 'exact'})).order(chave).range(ini, Math.min(ini + BLOCO_API, teto) - 1);
+    if (error) throw ini && ![0, 401, 403].includes(status) ? incompleta() : Object.assign(error, {status, incompleta: ini > 0});   // sem conexão, sessão e permissão têm mensagem própria
+    return {data, count};
+  };
+  const {data, count} = await bloco(0), total = Math.min(count, teto), inicios = [];
+  for (let i = BLOCO_API; i < total; i += BLOCO_API) inicios.push(i);
+  const l = data.concat(...(await Promise.all(inicios.map(bloco))).map(b => b.data));
+  if (l.length !== total || new Set(l.map(x => x[chave])).size !== total) throw incompleta();
+  if (count > teto) toast(`A lista de ${nome} tem ${num(count)} itens. O painel mostra só ${num(teto)}.`, 'erro');
+  return l;
+}
 function baixarArquivo(nome, conteudo) { const b = new Blob(['﻿' + conteudo], {type: 'text/csv;charset=utf-8'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 const csvCel = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const csv = (cab, linhas) => [cab.map(csvCel).join(';'), ...linhas.map(l => l.map(csvCel).join(';'))].join('\n');
@@ -1229,14 +1247,14 @@ async function carregarTudo(silencioso) {
     const padrao = somaDias(hojeISO(), -90);
     const desde = [padrao, E.F.lembretes.de, E.F.inicio.de, E.agMin].filter(Boolean).sort()[0];
     const [lem, disp, via, exe, comp, tar, cfg, pes] = await Promise.all([
-      q(sb.from('lembretes').select('*').gte('data_evento', desde).order('data_evento').limit(10000)),
-      q(sb.from('disparos').select('lembrete_id,dias_antes,data_ref,status,enviado_em').gte('data_ref', somaDias(hojeISO(), -60)).order('id', {ascending: false}).limit(3000)),
-      q(sb.from('sispad_solicitacoes').select('*').order('data_inicio_evento', {ascending: false}).limit(10000)),
+      lerEmBlocos('lembretes', {nome: 'lembretes', filtro: c => c.gte('data_evento', desde).order('data_evento'), teto: 10000}),
+      lerEmBlocos('disparos', {nome: 'avisos enviados', colunas: 'id,lembrete_id,dias_antes,data_ref,status,enviado_em', filtro: c => c.gte('data_ref', somaDias(hojeISO(), -60)).order('id', {ascending: false}), teto: 3000}),
+      lerEmBlocos('sispad_solicitacoes', {nome: 'viagens', filtro: c => c.order('data_inicio_evento', {ascending: false}), teto: 10000}),
       q(sb.from('sispad_execucoes').select('*').order('id', {ascending: false}).limit(60)),
-      q(sb.from('agenda_compromissos').select('*').gte('data', desde).order('data').limit(20000)),
-      q(sb.from('agenda_tarefas').select('*').or(`feito.eq.false,data.gte.${desde}`).order('data').limit(20000)),
+      lerEmBlocos('agenda_compromissos', {nome: 'reuniões', filtro: c => c.gte('data', desde).order('data'), teto: 20000}),
+      lerEmBlocos('agenda_tarefas', {nome: 'tarefas', filtro: c => c.or(`feito.eq.false,data.gte.${desde}`).order('data'), teto: 20000}),
       rpc('agenda_config').catch(() => null),
-      sb.from('sispad_pessoas').select('*').order('nome').limit(2000).then(r => r.error ? [] : r.data, () => []),
+      lerEmBlocos('sispad_pessoas', {nome: 'pessoas', filtro: c => c.order('nome'), chave: 'id_pessoa_sispad', teto: 2000}).catch(e => { if (e.incompleta) throw e; return []; }),
     ]);
     E.lembretes = lem; E.disparos = disp; E.viagensTodas = via; E.sispadPessoas = pes || []; E.execucoes = exe; E.carregadoDesde = desde;
     // Início, agenda e lembretes continuam só com as viagens do Presidente (conselheiros ficam na tela Viagens)
@@ -2502,13 +2520,7 @@ async function dfCarregar(silencioso) {
   try {
     const exec = f => q(f(sb.from('dom_francisco_execucoes').select('id,status,finalizado_em,iniciado_em,mensagem')).order('id', {ascending: false}).limit(1));
     const [ok, fim] = await Promise.all([exec(x => x.eq('status', 'ok')), exec(x => x.neq('status', 'executando'))]);
-    const l = []; let total = 0;
-    do {
-      const {data, error, count, status} = await sb.from('dom_francisco_pedidos').select(DF_COLUNAS, {count: 'exact'}).order('id').range(l.length, l.length + 999);
-      if (error) throw Object.assign(error, {status});
-      total = count; l.push(...data); if (!data.length) break;
-    } while (l.length < total);
-    if (l.length !== total || new Set(l.map(p => p.id)).size !== total) throw new Error('A lista veio incompleta. Tente de novo.');
+    const l = await lerEmBlocos('dom_francisco_pedidos', {colunas: DF_COLUNAS});
     if (vez !== DF.vez || !ehAdriana()) return;       // saiu, trocou de conta ou pediu outra leitura
     l.forEach(p => {
       p._quando = p.data_agendada ? `${p.data_agendada} ${p.hora_agendada || ''}` : '';
@@ -3026,11 +3038,7 @@ function prepPt(p) {
 // Ordem: Gostei › Contratados › demais › Não gostei; dentro de cada grupo, personal trainers primeiro, em ordem alfabética
 const ordPt = (x, y) => x.grupo - y.grupo || (y._pers - x._pers) || x._ord.localeCompare(y._ord, 'pt');
 async function carregarPersonais() {
-  const tudo = []; let ini = 0;
-  for (;;) {                                         // vem em blocos de 1000 (limite da API)
-    const l = await q(sb.from('bt_profissionais_v').select('*').order('id').range(ini, ini + 999));
-    tudo.push(...l); if (l.length < 1000) break; ini += 1000;
-  }
+  const tudo = await lerEmBlocos('bt_profissionais_v', {nome: 'personais'});
   E.pt = tudo.map(prepPt).sort(ordPt);
   try { E.ptImp = (await q(sb.from('bt_personais_importacoes').select('em,arquivo,por_nome').order('id', {ascending: false}).limit(1)))[0] || null; } catch (e) { E.ptImp = null; }
   if (!E.bt) { try { await carregarBodytech(); } catch (e) {} }
