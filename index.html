@@ -784,6 +784,91 @@ a.btn.prim{color:#fff}
 .marca-dri b::after{border-radius:inherit}
 .barra-mobile .marca-dri b{width:30px;height:30px;border-radius:8px}
 .lateral .marca-dri{gap:11px}
+/* ---------- DOM FRANCISCO (só a Adriana) ---------- */
+.df-topo{flex-wrap:nowrap;align-items:flex-start}
+.df-topo .acoes{flex-wrap:nowrap;flex:none}
+.topo.df-topo .sub{display:block}
+.df-escuro,.df-escuro:hover{background:#00305E;color:#fff;box-shadow:none}
+.df-escuro:hover{background:#00244A}
+:root[data-theme="dark"] .df-escuro{background:#1B4B80} :root[data-theme="dark"] .df-escuro:hover{background:#245C9A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .df-escuro{background:#1B4B80}:root:not([data-theme="light"]) .df-escuro:hover{background:#245C9A}}
+.df-ajuda{font-weight:700;font-size:1.05em}
+.df-resumo{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--tinta-2);flex:none}
+.df-resumo b{color:var(--tinta);font-variant-numeric:tabular-nums}
+.df-filtros{position:relative;z-index:3;align-items:center}
+.df-filtros .busca{flex:1 1 220px;max-width:460px}
+.df-f{position:relative}
+.df-f>.btn{overflow:visible}
+.df-f>.btn svg{width:14px;height:14px}
+.df-f>.btn[aria-expanded="true"]{outline:2px solid var(--marca);outline-offset:1px;background:var(--sup)}
+.df-lista{position:absolute;top:calc(100% + 6px);left:0;z-index:5;min-width:220px;max-height:min(440px,calc(100dvh - 210px));overflow:auto;padding:6px;background:var(--sup);border:1px solid var(--linha-forte);border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,16,36,.55)}
+.df-lista button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.df-lista button:hover{background:var(--sup-2)}
+.df-lista button[aria-selected="true"]{background:var(--marca-suave);color:var(--marca-forte);font-weight:600}
+.df-lista button svg{width:16px;height:16px;flex:none}
+.df-lista .g{padding:8px 10px 4px;font-size:.8em;font-weight:600;color:var(--tinta-3)}
+.df-f[data-k="periodo"] .df-lista{left:auto;right:0}
+.df-datas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 6px;min-width:300px}
+.df-so-cel{display:none}
+.df-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
+.df-tag{display:inline-flex;align-items:center;flex:none;border-radius:99px;background:var(--marca-suave);color:var(--marca-forte);font-size:.88em;font-weight:600;white-space:nowrap;box-shadow:0 0 0 1px color-mix(in srgb,var(--marca) 28%,transparent) inset}
+.df-tag button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:30px;padding:0 2px 0 12px;display:inline-flex;align-items:center}
+.df-tag button+button{padding:0 9px 0 5px}
+.df-tag svg{width:13px;height:13px}
+.df-quadro{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin-bottom:var(--gut);background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio)}
+.df-tab{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.93em}
+.df-tab th{position:sticky;top:0;z-index:1;background:var(--sup-2);border-bottom:1px solid var(--linha-forte);padding:0;text-align:left;font-weight:600}
+.df-tab th button{width:100%;border:0;background:none;color:var(--tinta-2);font:inherit;text-align:inherit;cursor:pointer;padding:10px}
+.df-tab th button:hover{color:var(--tinta)}
+.df-tab th svg{width:12px;height:12px;margin-left:4px;vertical-align:-1px}
+.df-tab th{vertical-align:bottom}
+.df-tab td{padding:9px 10px;border-bottom:1px solid var(--linha);vertical-align:top;overflow-wrap:break-word}
+#df-falha:empty{display:none}
+.df-tab .c-num{width:74px} .df-tab .c-tip{width:78px} .df-tab .c-sit{width:106px} .df-tab .c-age{width:106px} .df-tab .c-tel{width:142px} .df-tab .c-tot{width:116px} .df-tab .c-pag{width:104px} .df-tab .c-cli{width:15%}
+@media (min-width:1500px){.df-tab .c-cli{width:20%} .df-tab .c-num{width:92px} .df-tab .c-sit{width:124px}}
+.df-tab .tel2,.df-tab .num2{display:none} .df-tab .c-num.sem{white-space:normal}
+.df-tab tbody tr{cursor:pointer}
+.df-tab tbody tr:hover{background:color-mix(in srgb,var(--marca) 6%,var(--sup))}
+.df-tab tbody tr:focus-visible{outline-offset:-2px;border-radius:0}
+.df-tab .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.df-tab .nq{white-space:nowrap}
+.df-tab .d{color:var(--tinta-3);font-size:.9em}
+.df-tab .fora{margin-top:4px} .df-tab .fora .etq{white-space:normal;border-radius:8px}
+.df-estado{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;color:var(--tinta-2)}
+.df-estado svg{width:30px;height:30px;color:var(--tinta-3)}
+.df-estado .btn svg{width:16px;height:16px;color:inherit}
+.df-sec h3{margin-bottom:6px} .df-sec h3+.df-item{padding-top:0}
+.df-sec{border-top:1px solid var(--linha);padding-top:10px}
+.df-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0}
+.df-item+.df-item{border-top:1px solid var(--linha)}
+.df-item .d{color:var(--tinta-2);font-size:.92em}
+.pares.df-pares div{min-width:0} .pares.df-pares b{overflow-wrap:anywhere;white-space:pre-line}
+@media (min-width:700px) and (max-width:1100px){.df-tab{font-size:.86em}.df-tab td,.df-tab th button{padding-left:6px;padding-right:6px}
+  .df-tab .c-tel{display:none} .df-tab .tel2{display:block;white-space:nowrap}
+  .df-tab .c-num{width:64px} .df-tab .c-tip{width:68px} .df-tab .c-sit{width:92px} .df-tab .c-age{width:92px} .df-tab .c-tot{width:90px} .df-tab .c-pag{width:84px} .df-tab .c-cli{width:122px}}
+@media (min-width:700px) and (max-width:920px){.df-tab .c-num{display:none} .df-tab .num2{display:block}}
+/* menu do celular com 9 itens: 2 linhas; em tela baixa, 1 linha e nome só no item aberto */
+@media (max-width:760px){
+  .abas-mobile.nove{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:760px) and (max-height:640px){
+  .abas-mobile.nove{display:flex} .abas-mobile.nove button{flex:1 1 0;min-width:0;font-size:0;padding:9px 0;justify-content:center}
+  .abas-mobile.nove button.ativo{flex:0 0 auto;font-size:11px;padding:4px 6px}
+}
+@media (max-width:900px){.df-f{display:none}.df-so-cel{display:inline-flex}}
+@media (max-width:699px){
+  .df-filtros .busca{flex:1 1 120px}
+  .df-tab,.df-tab tbody{display:block} .df-tab thead{display:none}
+  .df-tab tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:10px 12px;border-bottom:1px solid var(--linha)}
+  .df-tab td{padding:0;border:0;width:auto!important;min-width:0} .df-tab td:empty{display:none}
+  .df-tab .c-cli{order:1;font-weight:600} .df-tab .c-tot{order:2;font-weight:600} .df-tab .c-age{order:3} .df-tab .c-sit{order:4;text-align:right}
+  .df-tab .c-ite{order:5;grid-column:1/-1} .df-tab .c-tip{order:6} .df-tab .c-pag{order:7;text-align:right} .df-tab .c-tel{order:8} .df-tab .c-num{order:9;text-align:right}
+  .df-tab .c-age .d{display:inline;margin-left:6px} .df-tab .c-pag .d{display:inline} .df-tab .c-pag .d::before{content:"·";margin:0 5px} .df-tab .c-num::before{content:"Nº "} .df-tab .c-num.sem::before{content:""}
+  .df-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .df-quadro{margin-bottom:8px} .df-tab .fora .etq{max-width:112px;text-align:right}
+}
+@media (max-width:420px){.df-baixar .rot{display:none}.df-baixar{width:38px;padding:0}.df-resumo{gap:0 12px;font-size:.92em}}
+@media (max-width:340px){.df-tab tbody tr{grid-template-columns:minmax(0,1fr) 92px;gap:3px 8px} .df-tab .fora .etq{max-width:92px} .df-topo .sub{max-width:150px}}
 </style>
 </head>
 <body>
@@ -852,6 +937,7 @@ function mostrarFalha(m) {
 const SUPABASE_URL = 'https://eyxdioqqyclisnkyauvt.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5eGRpb3FxeWNsaXNua3lhdXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwNzM0OTAsImV4cCI6MjEwNzY0OTQ5MH0.N-4vR8t2Hvf-kLIoE7nO3sUmvJlTxjuDTvDaD-9gZCU';
 const ATUALIZAR_A_CADA_MIN = 3;
+const ID_ADRIANA = '93ab9eca-d683-4464-9383-f722b0743f1d';   // única conta que vê a tela Dom Francisco (quem garante é a RLS)
 const DIAS_INICIO_PADRAO = 15;   // Início: hoje + 15 dias
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth: {persistSession: true, autoRefreshToken: true, storageKey: 'painel-dri-sessao'}});
@@ -1065,6 +1151,7 @@ async function iniciar() {
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') mostrarLogin(); });
 }
 function mostrarLogin(msg) {
+  limparDomFrancisco();
   $('#app').classList.add('oculto'); $('#tela-login').classList.remove('oculto');
   const e = $('#login-erro'); e.textContent = msg || ''; e.classList.toggle('oculto', !msg);
 }
@@ -1111,15 +1198,16 @@ const ehAdmin = () => E.eu && E.eu.perfil === 'admin';
 async function sair() { try { await sb.rpc('registrar_evento', {p_acao: 'logout'}); } catch (e) {} clearInterval(E.timer); await sb.auth.signOut(); E.eu = null; mostrarLogin(); }
 
 /* ============================== Navegação ============================== */
-const ABAS = [{id: 'inicio', nome: 'Início', i: 'inicio'}, {id: 'agenda', nome: 'Agenda do dia', curto: 'Agenda', i: 'agenda'}, {id: 'lembretes', nome: 'Lembretes', i: 'sino'}, {id: 'viagens', nome: 'Viagens', i: 'aviao'}, {id: 'lugares', nome: 'Lugares visitados', curto: 'Lugares', i: 'pino'},{id: 'bodytech', nome: 'Bodytech', i: 'haltere'}, {id: 'personais', nome: 'Personais', i: 'personal'}, {id: 'admin', nome: 'Administração', curto: 'Admin', i: 'escudo', admin: true}];
+const ABAS = [{id: 'inicio', nome: 'Início', i: 'inicio'}, {id: 'domfrancisco', nome: 'Dom Francisco', i: 'sacola', adriana: true}, {id: 'agenda', nome: 'Agenda do dia', curto: 'Agenda', i: 'agenda'}, {id: 'lembretes', nome: 'Lembretes', i: 'sino'}, {id: 'viagens', nome: 'Viagens', i: 'aviao'}, {id: 'lugares', nome: 'Lugares visitados', curto: 'Lugares', i: 'pino'},{id: 'bodytech', nome: 'Bodytech', i: 'haltere'}, {id: 'personais', nome: 'Personais', i: 'personal'}, {id: 'admin', nome: 'Administração', curto: 'Admin', i: 'escudo', admin: true}];
 function montarNav() {
-  const abas = ABAS.filter(a => !a.admin || ehAdmin());
+  const abas = ABAS.filter(a => (!a.admin || ehAdmin()) && (!a.adriana || ehAdriana()));
   $('#nav').innerHTML = abas.map(a => (a.admin ? '<div class="nav-sep"></div>' : '') + `<button class="nav-item" data-aba="${a.id}" title="${a.nome}">${ic(a.i)}<span class="txt">${a.nome}</span><span class="cont oculto" data-cont="${a.id}"></span></button>`).join('');
+  $('#nav-mobile').classList.toggle('nove', ehAdriana());
   $('#nav-mobile').innerHTML = abas.map(a => `<button data-aba="${a.id}">${ic(a.i)}${a.curto || a.nome}<span class="cont oculto" data-cont="${a.id}"></span></button>`).join('');
 }
 const TELAS = {};
 function irPara(aba) {
-  if (aba === 'admin' && !ehAdmin()) aba = 'inicio';
+  if ((aba === 'admin' && !ehAdmin()) || (aba === 'domfrancisco' && !ehAdriana())) aba = 'inicio';
   E.aba = aba; fecharJanela();
   $$('[data-aba]').forEach(b => b.classList.toggle('ativo', b.dataset.aba === aba));
   TELAS[aba].montar(); conteudoAtual();
@@ -2367,6 +2455,252 @@ function exportarLembretes() {
   sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `a lista de lembretes (${l.length} registros)`}}).then(() => {}, () => {});
 }
 
+/* ============================== DOM FRANCISCO ============================== */
+/* Retiradas e entregas do Dom Francisco. Só a Adriana vê: quem barra é a RLS das tabelas dom_francisco_*;
+   o id aqui só esconde o menu e evita a consulta. Os pedidos ficam só na memória da página e saem dela
+   ao sair ou trocar de conta. Quem atualiza é o atalho "Adriana Dom Francisco". */
+IC.sacola = '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>';
+const DF_FILTROS = {busca: '', tipo: '', situacao: '', forma: '', pgto: '', preset: '', de: '', ate: '', ordem: 'agendado', dir: 'desc'};
+E.F.domfrancisco = {...DF_FILTROS};
+const DF = {pedidos: null, ultima: null, falha: null, estado: 'carregando', erro: '', lidoEm: 0, vez: 0, mostrar: 0};
+const DF_BLOCO = 200;
+const DF_COLUNAS = 'id,numero_pedido,tipo,situacao,loja,endereco_entrega,data_agendada,hora_agendada,forma_pagamento,situacao_pagamento,troco_para,enviar_maquininha,observacao,subtotal,taxa_entrega,total,itens,feito_em,cpf_nota,cliente_origem_id,cliente_nome,cliente_telefone,cliente_email,cliente_cpf,cliente_bairro,cliente_cep,cliente_endereco,cliente_cadastrado_em,presente_na_origem,sumiu_em';
+const DF_TIPO = {retirada: 'Retirada', entrega: 'Entrega'};
+const DF_SIT = {pendente: ['Pendente', 'alerta'], confirmado: ['Confirmado', 'marca'], pronto: ['Pronto', ''], entregue: ['Entregue', 'ok'], cancelado: ['Cancelado', 'erro']};
+const DF_FORMA = {cartao: 'Cartão', pix: 'Pix', dinheiro: 'Dinheiro'};
+const DF_PGTO = {pendente: 'Pendente', link_enviado: 'Link enviado', chave_enviada: 'Chave enviada', pago: 'Pago'};
+const DF_PERIODOS = [['', 'Todas as datas'], ['hoje', 'Hoje'], ['7', 'Próximos 7 dias'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['mes-ant', 'Mês passado'], ['ano', 'Este ano']];
+const DF_FORA = 'Não está mais na origem';
+const dfTexto = v => { const s = String(v ?? '').replace(/[_-]+/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1) : ''; };
+const dfSit = p => (DF_SIT[p.situacao] || [dfTexto(p.situacao)])[0], dfForma = p => DF_FORMA[p.forma_pagamento] || dfTexto(p.forma_pagamento);
+const dfPgtoCod = p => p.situacao_pagamento || 'pendente';   // o site trata vazio como pendente
+const dfPgto = p => DF_PGTO[dfPgtoCod(p)] || dfTexto(dfPgtoCod(p));
+const dfDig = (v, mascara) => { const d = String(v ?? ''); let i = 0; return d.length === (mascara.match(/0/g) || []).length ? mascara.replace(/0/g, () => d[i++]) : d; };
+const dfCpf = v => dfDig(v, '000.000.000-00'), dfCep = v => dfDig(v, '00000-000');
+/* Horário de Brasília, qualquer que seja o fuso do aparelho. */
+const _dfFmt = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+const dfPartes = ts => { const o = {}; _dfFmt.formatToParts(new Date(ts)).forEach(x => { o[x.type] = x.value; }); return o; };
+const dfQuando = ts => { if (!ts) return ''; const o = dfPartes(ts); return `${o.day}/${o.month}/${o.year} às ${o.hour}:${o.minute}`; };
+const dfComplementos = i => [...(i.accompaniments || []), ...(i.observations || [])];
+const dfValorItem = i => Math.round((Number(i.price || 0) + dfComplementos(i).reduce((s, c) => s + Number(c.price || 0), 0)) * Number(i.quantity || 0) * 100) / 100;
+const dfQtd = i => i.quantity == null ? '-' : num(i.quantity);
+const dfItens = p => (p.itens || []).map(i => `${dfQtd(i)}× ${i.name || 'item sem nome'}`).join(', ');
+const ehAdriana = () => !!E.eu && E.eu.id === ID_ADRIANA;
+
+/* Tira os pedidos da memória e da página. */
+function limparDomFrancisco() {
+  Object.assign(DF, {pedidos: null, ultima: null, falha: null, estado: 'carregando', erro: '', lidoEm: 0, vez: DF.vez + 1, mostrar: 0});
+  E.F.domfrancisco = {...DF_FILTROS};
+  if (E.aba === 'domfrancisco') { E.aba = 'inicio'; $('#principal').innerHTML = ''; fecharJanela(); }
+}
+sb.auth.onAuthStateChange((ev, s) => { if (!s || !s.user || s.user.id !== ID_ADRIANA) limparDomFrancisco(); });
+
+async function dfCarregar(silencioso) {
+  if (!ehAdriana()) return;
+  const vez = ++DF.vez; DF.lidoEm = Date.now();
+  if (!silencioso || !DF.pedidos) { DF.estado = 'carregando'; dfDesenhar(); }
+  try {
+    const exec = f => q(f(sb.from('dom_francisco_execucoes').select('id,status,finalizado_em,iniciado_em,mensagem')).order('id', {ascending: false}).limit(1));
+    const [ok, fim] = await Promise.all([exec(x => x.eq('status', 'ok')), exec(x => x.neq('status', 'executando'))]);
+    const l = []; let total = 0;
+    do {
+      const {data, error, count, status} = await sb.from('dom_francisco_pedidos').select(DF_COLUNAS, {count: 'exact'}).order('id').range(l.length, l.length + 999);
+      if (error) throw Object.assign(error, {status});
+      total = count; l.push(...data); if (!data.length) break;
+    } while (l.length < total);
+    if (l.length !== total || new Set(l.map(p => p.id)).size !== total) throw new Error('A lista veio incompleta. Tente de novo.');
+    if (vez !== DF.vez || !ehAdriana()) return;       // saiu, trocou de conta ou pediu outra leitura
+    l.forEach(p => {
+      p._quando = p.data_agendada ? `${p.data_agendada} ${p.hora_agendada || ''}` : '';
+      p._busca = normal([p.numero_pedido, p.cliente_nome, p.cliente_telefone, String(p.cliente_telefone || '').replace(/\D/g, ''), ...(p.itens || []).map(i => i.name)].join(' '));
+    });
+    Object.assign(DF, {pedidos: l, ultima: ok[0] || null, falha: fim[0] && fim[0].status === 'erro' ? fim[0] : null, estado: 'pronto'});
+  } catch (e) {
+    if (vez !== DF.vez) return;
+    DF.estado = e.code === '42501' || e.status === 401 || e.status === 403 ? 'sem-permissao' : 'erro'; DF.erro = msgErro(e); DF.pedidos = null;
+  }
+  dfDesenhar();
+}
+
+const DF_VALOR = {numero: p => p.numero_pedido, tipo: p => DF_TIPO[p.tipo], situacao: dfSit, agendado: p => p._quando, cliente: p => p.cliente_nome, telefone: p => p.cliente_telefone, itens: dfItens, total: p => p.total, pagamento: p => `${dfForma(p)} ${dfPgto(p)}`};
+function dfFiltrados() {
+  const f = E.F.domfrancisco, termos = normal(f.busca).split(/\s+/).filter(Boolean), v = DF_VALOR[f.ordem], s = f.dir === 'asc' ? 1 : -1;
+  const dig = f.busca.replace(/[\s().+-]/g, ''), fone = /^\d{3,}$/.test(dig) ? dig : '';   // telefone digitado com espaço ou traço
+  const vazio = x => x == null || x === '';
+  return (DF.pedidos || []).filter(p => (!f.tipo || p.tipo === f.tipo) && (!f.situacao || p.situacao === f.situacao) && (!f.forma || p.forma_pagamento === f.forma) && (!f.pgto || dfPgtoCod(p) === f.pgto)
+      && (!f.de || (p.data_agendada && p.data_agendada >= f.de)) && (!f.ate || (p.data_agendada && p.data_agendada <= f.ate))
+      && ((fone && p._busca.includes(fone)) || termos.every(t => p._busca.includes(t))))
+    .sort((a, b) => { const x = v(a), y = v(b); if (vazio(x) || vazio(y)) return vazio(x) - vazio(y) || (a.id < b.id ? -1 : 1);
+      return s * (f.ordem === 'total' ? x - y : String(x).localeCompare(String(y), 'pt', {numeric: true})) || (a.id < b.id ? -1 : 1); });
+}
+const dfPresentes = (campo, mapa) => { const h = new Set((DF.pedidos || []).map(campo).filter(Boolean)); return [...Object.keys(mapa).filter(k => h.has(k)), ...[...h].filter(k => !mapa[k]).sort()]; };
+/* Um filtro por botão; "Pagamento" junta a forma e a situação do pagamento. */
+const DF_LISTAS = {
+  tipo: ['Tipo', () => [['tipo', '', [['', 'Todos'], ...Object.entries(DF_TIPO)]]]],
+  situacao: ['Situação', () => [['situacao', '', [['', 'Todas'], ...dfPresentes(p => p.situacao, DF_SIT).map(k => [k, dfSit({situacao: k})])]]]],
+  pagamento: ['Pagamento', () => [['forma', 'Forma de pagamento', [['', 'Todas'], ...dfPresentes(p => p.forma_pagamento, DF_FORMA).map(k => [k, dfForma({forma_pagamento: k})])]], ['pgto', 'Situação do pagamento', [['', 'Todas'], ...dfPresentes(dfPgtoCod, DF_PGTO).map(k => [k, dfPgto({situacao_pagamento: k})])]]]],
+  periodo: ['Período', () => [['preset', 'Data agendada', DF_PERIODOS]]],
+};
+const dfDatas = () => `<label class="campo"><span>De</span><input class="ent" type="date" data-f="de" value="${esc(E.F.domfrancisco.de)}"></label><label class="campo"><span>Até</span><input class="ent" type="date" data-f="ate" value="${esc(E.F.domfrancisco.ate)}"></label>`;
+function dfFecharLista(foco) {
+  const b = $('.df-f>.btn[aria-expanded="true"]'); if (!b) return false;
+  b.setAttribute('aria-expanded', 'false'); const l = $('.df-lista'); if (l) l.remove(); if (foco) b.focus(); return true;
+}
+function dfAbrirLista(k) {
+  const caixa = $(`.df-f[data-k="${k}"]`); if (!caixa || !caixa.offsetParent) return dfJanelaFiltros();
+  const aberta = $('.df-lista', caixa); dfFecharLista(); if (aberta) return;
+  $('.btn', caixa).setAttribute('aria-expanded', 'true');
+  caixa.insertAdjacentHTML('beforeend', `<div class="df-lista" role="listbox" aria-label="${DF_LISTAS[k][0]}">${DF_LISTAS[k][1]().map(([campo, grupo, ops]) => `${grupo ? `<div class="g">${grupo}</div>` : ''}${ops.map(([v, r]) => `<button role="option" data-acao="df-escolher" data-c="${campo}" data-v="${esc(v)}" aria-selected="${E.F.domfrancisco[campo] === v}">${esc(r)}${E.F.domfrancisco[campo] === v ? ic('check') : ''}</button>`).join('')}`).join('')}${k === 'periodo' ? `<div class="df-datas">${dfDatas()}</div>` : ''}</div>`);
+}
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.df-f')) dfFecharLista(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') dfFecharLista(true);
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.df-tab tr[data-acao]')) { ev.preventDefault(); ev.target.click(); }
+});
+function dfJanelaFiltros() {
+  const f = E.F.domfrancisco, sel = Object.values(DF_LISTAS).flatMap(([nome, g]) => g().map(([campo, grupo, ops]) => {
+    const l = campo === 'preset' && f.preset === 'custom' ? [...ops, ['custom', 'Datas escolhidas']] : ops;
+    return `<label class="campo"><span>${grupo || nome}</span><select class="ent" data-f="${campo}">${l.map(([v, r]) => `<option value="${esc(v)}" ${f[campo] === v ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>`; })).join('');
+  abrirJanela({titulo: 'Filtros', larg: 420, compacta: true, corpo: `<div data-filtro="domfrancisco" class="grade-form">${sel}${dfDatas()}</div>`, rodape: '<button class="btn df-escuro" data-acao="fechar">Ver pedidos</button>'});
+}
+function dfEtiquetas() {
+  const f = E.F.domfrancisco, l = [];
+  if (f.busca.trim()) l.push(['busca', `Busca: ${f.busca.trim()}`, '']);
+  if (f.tipo) l.push(['tipo', `Tipo: ${DF_TIPO[f.tipo]}`, 'tipo']);
+  if (f.situacao) l.push(['situacao', `Situação: ${dfSit(f)}`, 'situacao']);
+  if (f.forma) l.push(['forma', `Forma: ${dfForma({forma_pagamento: f.forma})}`, 'pagamento']);
+  if (f.pgto) l.push(['pgto', `Pagamento: ${dfPgto({situacao_pagamento: f.pgto})}`, 'pagamento']);
+  if (f.de || f.ate) l.push(['preset', `Agendado: ${f.preset === 'custom' ? textoPeriodo(f.de, f.ate) : (DF_PERIODOS.find(x => x[0] === f.preset) || ['', ''])[1].toLowerCase()}`, 'periodo']);
+  return l;
+}
+
+function dfLinha(p) {
+  const s = DF_SIT[p.situacao] || [dfTexto(p.situacao), ''];
+  return `<tr data-acao="df-ver" data-id="${esc(p.id)}" tabindex="0" aria-label="Abrir o pedido de ${esc(p.cliente_nome || 'cliente sem nome')}">
+    <td class="c-num nq${p.numero_pedido ? '' : ' sem'}">${p.numero_pedido ? esc(p.numero_pedido) : '<span class="suave">sem número</span>'}</td><td class="c-tip">${esc(DF_TIPO[p.tipo] || p.tipo)}<div class="d num2">${p.numero_pedido ? `Nº ${esc(p.numero_pedido)}` : 'sem número'}</div></td>
+    <td class="c-sit"><span class="etq ${s[1]}">${esc(s[0] || '-')}</span>${p.presente_na_origem ? '' : `<div class="fora"><span class="etq erro">${DF_FORA}</span></div>`}</td>
+    <td class="c-age nq">${p.data_agendada ? dataBR(p.data_agendada) : 'sem data'}<div class="d">${esc(p.hora_agendada || '')}</div></td><td class="c-cli">${esc(p.cliente_nome || '-')}<div class="d tel2">${esc(p.cliente_telefone || '')}</div></td><td class="c-tel nq">${esc(p.cliente_telefone || '-')}</td>
+    <td class="c-ite">${esc(dfItens(p) || '-')}</td><td class="c-tot n">${p.total == null ? '-' : moeda(p.total)}</td><td class="c-pag">${esc(dfForma(p) || '-')}<div class="d">${esc(dfPgto(p))}</div></td></tr>`;
+}
+const DF_CAB = [['numero', 'Nº do pedido', 'c-num'], ['tipo', 'Tipo', 'c-tip'], ['situacao', 'Situação', 'c-sit'], ['agendado', 'Agendado para', 'c-age'], ['cliente', 'Cliente', 'c-cli'], ['telefone', 'Telefone', 'c-tel'], ['itens', 'Itens', 'c-ite'], ['total', 'Total', 'c-tot'], ['pagamento', 'Pagamento', 'c-pag']];
+const dfEstado = (icone, texto, botao = '') => `<div class="df-estado" role="status">${icone}<div>${texto}</div>${botao}</div>`;
+function dfDesenhar() {
+  const quadro = $('#df-quadro'); if (!quadro || E.aba !== 'domfrancisco') return;
+  const f = E.F.domfrancisco, pronto = DF.estado === 'pronto', l = pronto ? dfFiltrados() : [], tags = pronto ? dfEtiquetas() : [];
+  $('#df-sub').textContent = !pronto ? '' : DF.ultima ? `Atualizado em ${dfQuando(DF.ultima.finalizado_em)}` : 'Ainda não houve atualização';
+  $('#df-falha').innerHTML = pronto && DF.falha ? `<div class="aviso erro">${ic('alerta')}<div>A última atualização falhou em ${dfQuando(DF.falha.finalizado_em || DF.falha.iniciado_em)}: ${esc(DF.falha.mensagem || 'motivo não registrado')}</div></div>` : '';
+  const soma = t => l.filter(p => p.tipo === t).length, r = soma('retirada'), e = soma('entrega');
+  $('#df-resumo').innerHTML = !pronto ? '' : `<span><b>${num(r)}</b> retirada${r === 1 ? '' : 's'}</span><span><b>${num(e)}</b> entrega${e === 1 ? '' : 's'}</span><span><b>${num(l.length)}${tags.length ? ` de ${num(DF.pedidos.length)}` : ''}</b> pedido${(tags.length ? DF.pedidos.length : l.length) === 1 ? '' : 's'}</span><span>Valor total <b>${moeda(l.reduce((s, p) => s + Math.round(Number(p.total || 0) * 100), 0) / 100)}</b></span>`;
+  $('#df-tags').classList.toggle('oculto', !tags.length);
+  $('#df-tags').innerHTML = tags.map(([c, t, k]) => `<span class="df-tag"><button data-acao="${k ? 'df-lista' : 'df-buscar'}" data-k="${k}">${esc(t)}</button><button data-acao="df-tirar" data-c="${c}" aria-label="Tirar o filtro ${esc(t)}">${ic('x')}</button></span>`).join('') + (tags.length ? '<button class="btn fant mini" data-acao="df-limpar">Limpar filtros</button>' : '');
+  const nf = tags.filter(t => t[0] !== 'busca').length; $('#df-nf').textContent = nf ? `Filtros (${nf})` : 'Filtros';
+  $('#df-baixar').disabled = !l.length;
+  if (DF.estado === 'carregando') quadro.innerHTML = dfEstado('<span class="giro"></span>', 'Carregando os pedidos…');
+  else if (DF.estado === 'erro') quadro.innerHTML = dfEstado(ic('alerta'), `Não foi possível carregar os pedidos.<br>Motivo: ${esc(DF.erro)}`, '<button class="btn" data-acao="df-de-novo">Tentar de novo</button>');
+  else if (DF.estado === 'sem-permissao') quadro.innerHTML = dfEstado(ic('escudo'), 'Esta conta não tem permissão para ver os pedidos do Dom Francisco. Saia do painel e entre de novo com a sua conta.');
+  else if (!l.length) quadro.innerHTML = dfEstado(ic('busca'), 'Nenhum pedido encontrado', tags.length ? '<button class="btn" data-acao="df-limpar">Limpar filtros</button>' : '');
+  else {
+    const topo = quadro.scrollTop; DF.mostrar = Math.max(DF_BLOCO, DF.mostrar);
+    quadro.innerHTML = `<table class="df-tab"><thead><tr>${DF_CAB.map(([k, n, c]) => `<th scope="col" class="${c}${k === 'total' ? ' n' : ''}" aria-sort="${f.ordem === k ? (f.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button data-acao="df-ordem" data-k="${k}">${n}${f.ordem === k ? ic(f.dir === 'asc' ? 'cima' : 'baixo') : ''}</button></th>`).join('')}</tr></thead><tbody>${l.slice(0, DF.mostrar).map(dfLinha).join('')}</tbody></table>`;
+    quadro.scrollTop = topo;
+    quadro.onscroll = () => {      // o resto entra em blocos, ao chegar perto do fim
+      if (DF.mostrar >= l.length || quadro.scrollTop + quadro.clientHeight < quadro.scrollHeight - 600) return;
+      $('tbody', quadro).insertAdjacentHTML('beforeend', l.slice(DF.mostrar, DF.mostrar += DF_BLOCO).map(dfLinha).join(''));
+    };
+  }
+}
+TELAS.domfrancisco = {
+  montar() {
+    $('#principal').innerHTML = `
+      <div class="topo df-topo"><div><h1>Dom Francisco</h1><div class="sub" id="df-sub"></div></div>
+        <div class="acoes"><button class="btn icone df-ajuda" data-acao="df-ajuda" title="Ajuda desta tela" aria-label="Ajuda desta tela">?</button><button class="btn df-escuro df-baixar" id="df-baixar" data-acao="df-excel" title="Baixar Excel" aria-label="Baixar Excel" disabled>${ic('baixar')}<span class="rot">Baixar Excel</span></button></div></div>
+      <div id="df-falha"></div>
+      <div class="df-resumo" id="df-resumo" aria-live="polite"></div>
+      <div class="filtros df-filtros" data-filtro="domfrancisco">
+        <label class="busca campo"><span class="sr">Buscar</span>${ic('busca')}<input class="ent" data-f="busca" autocomplete="off" placeholder="${innerWidth < 420 ? 'Buscar pedido' : 'Pedido, cliente, telefone ou item'}" value="${esc(E.F.domfrancisco.busca)}"></label>
+        ${Object.entries(DF_LISTAS).map(([k, [nome]]) => `<div class="df-f" data-k="${k}"><button class="btn" data-acao="df-lista" data-k="${k}" aria-haspopup="listbox" aria-expanded="false">${nome}${ic('baixo')}</button></div>`).join('')}
+        <button class="btn df-so-cel" data-acao="df-filtros">${ic('filtro')}<span id="df-nf">Filtros</span></button>
+      </div>
+      <div class="df-tags oculto" id="df-tags"></div>
+      <div class="df-quadro" id="df-quadro"></div>`;
+    DF.mostrar = 0; dfCarregar(true);
+  },
+  conteudo() { if (DF.estado !== 'carregando' && Date.now() - DF.lidoEm > 300000) dfCarregar(true); else dfDesenhar(); },
+};
+
+function dfVer(id) {
+  const p = (DF.pedidos || []).find(x => x.id === id); if (!p) return;
+  const par = (r, x) => `<div><span>${r}</span><b>${x == null || String(x).trim() === '' ? '-' : esc(x)}</b></div>`, val = v => v == null ? '' : moeda(v);
+  const comp = (r, l) => l && l.length ? `<div class="d">${r}: ${l.map(c => esc(c.optionName || c.groupTitle || '') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ')}</div>` : '';
+  const entrega = p.tipo === 'entrega';
+  abrirJanela({titulo: p.numero_pedido ? `Pedido ${p.numero_pedido}` : 'Pedido sem número', larg: 880, sub: `Dom Francisco · ${esc(DF_TIPO[p.tipo] || p.tipo)}`,
+    corpo: `${p.presente_na_origem ? '' : `<div class="aviso alerta">${ic('alerta')}<div>${DF_FORA} desde ${dfQuando(p.sumiu_em)}.</div></div>`}
+      <div class="pares df-pares">${par('Situação', dfSit(p))}${par('Agendado para', `${p.data_agendada ? dataBR(p.data_agendada) : 'sem data'}${p.hora_agendada ? ` às ${p.hora_agendada}` : ''}`)}${par('Feito em', dfQuando(p.feito_em))}
+        ${entrega || p.endereco_entrega ? par('Endereço de entrega', p.endereco_entrega) : ''}${!entrega || p.loja ? par('Loja', dfTexto(p.loja)) : ''}${par('Observação', p.observacao)}</div>
+      <div class="df-sec"><h3>Itens</h3>${(p.itens || []).map(i => `<div class="df-item"><div><b>${dfQtd(i)}× ${esc(i.name || 'item sem nome')}</b>${comp('Acompanhamentos', i.accompaniments)}${comp('Observações', i.observations)}</div><div>${moeda(dfValorItem(i))}</div></div>`).join('') || '<div class="suave">Nenhum item na origem.</div>'}</div>
+      <div class="df-sec"><h3>Valores e pagamento</h3><div class="pares df-pares">${par('Subtotal', val(p.subtotal))}${par('Taxa de entrega', val(p.taxa_entrega))}${par('Total', val(p.total))}${par('Forma de pagamento', dfForma(p))}${par('Situação do pagamento', dfPgto(p))}${par('Troco para', p.troco_para)}${par('Enviar maquininha', p.enviar_maquininha == null ? '' : p.enviar_maquininha ? 'Sim' : 'Não')}${par('CPF na nota', dfCpf(p.cpf_nota))}</div></div>
+      <div class="df-sec"><h3>Cliente</h3><div class="pares df-pares">${par('Nome', p.cliente_nome)}${par('Telefone', p.cliente_telefone)}${par('E-mail', p.cliente_email)}${par('CPF', dfCpf(p.cliente_cpf))}${par('Endereço do cadastro', p.cliente_endereco)}${par('Bairro', p.cliente_bairro)}${par('CEP', dfCep(p.cliente_cep))}${par('Cadastrado em', dfQuando(p.cliente_cadastrado_em))}</div></div>`,
+    rodape: '<button class="btn" data-acao="fechar">Fechar e voltar</button>'});
+}
+function dfAjuda() {
+  abrirJanela({titulo: 'Sobre a tela Dom Francisco', larg: 560, corpo: `<h3>O que é</h3><div>Todas as retiradas e entregas do Dom Francisco. Clique num pedido para ver as informações completas.</div>
+    <h3>De onde vêm os dados</h3><div>Do sistema de pedidos do Dom Francisco. O painel só lê: nada muda lá.</div>
+    <h3>Quando são atualizados</h3><div>Quando o atalho "Adriana Dom Francisco" é aberto no computador do Bruno. A data e a hora da última atualização ficam embaixo do título.</div>
+    <h3>${DF_FORA}</h3><div>O pedido foi apagado no sistema do Dom Francisco depois de ter sido lido. Ele continua guardado aqui, com a data em que deixou de aparecer.</div>
+    <h3>Totais e Excel</h3><div>Os totais somam os pedidos que estão na planilha, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos. Sem filtro, leva todos.</div>
+    <h3>Quem vê</h3><div>Só você. Os outros usuários do painel não veem esta tela nem os pedidos.</div>`, rodape: '<button class="btn" data-acao="fechar">Fechar e voltar</button>'});
+}
+
+/* Excel: abas Retiradas, Entregas e Itens. Texto entra sempre como texto, nunca como fórmula. */
+const dfDia = iso => iso ? new Date(`${iso}T00:00:00Z`) : null;
+const dfHora = ts => { if (!ts) return null; const o = dfPartes(ts); return new Date(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:00Z`); };   // hora de Brasília na célula
+const dfN = v => v == null || v === '' ? null : Number(v), dfListar = l => (l || []).map(c => (c.optionName || c.groupTitle || '') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ');
+const DF_XLS_PEDIDO = [['Nº do pedido', p => p.numero_pedido], ['Situação', dfSit], ['Agendado para', p => dfDia(p.data_agendada), 'dia'], ['Hora agendada', p => p.hora_agendada], ['Cliente', p => p.cliente_nome], ['Telefone', p => p.cliente_telefone],
+  ['E-mail', p => p.cliente_email], ['CPF do cliente', p => dfCpf(p.cliente_cpf)], ['Itens', dfItens], ['Subtotal', p => dfN(p.subtotal), 'valor'], ['Taxa de entrega', p => dfN(p.taxa_entrega), 'valor'], ['Total', p => dfN(p.total), 'valor'],
+  ['Forma de pagamento', dfForma], ['Situação do pagamento', dfPgto], ['Troco para', p => p.troco_para], ['Enviar maquininha', p => p.enviar_maquininha == null ? null : p.enviar_maquininha ? 'Sim' : 'Não'], ['CPF na nota', p => dfCpf(p.cpf_nota)],
+  ['Observação', p => p.observacao], ['Loja', p => dfTexto(p.loja)], ['Endereço de entrega', p => p.endereco_entrega], ['Endereço do cadastro', p => p.cliente_endereco], ['Bairro', p => p.cliente_bairro], ['CEP', p => dfCep(p.cliente_cep)],
+  ['Cliente cadastrado em', p => dfHora(p.cliente_cadastrado_em), 'hora'], ['Pedido feito em', p => dfHora(p.feito_em), 'hora'], ['Está na origem', p => p.presente_na_origem ? 'Sim' : DF_FORA], ['Saiu da origem em', p => dfHora(p.sumiu_em), 'hora'],
+  ['Código do pedido', p => p.id], ['Código do cliente', p => p.cliente_origem_id]];
+const DF_XLS_ITEM = [['Nº do pedido', x => x.p.numero_pedido], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => dfDia(x.p.data_agendada), 'dia'], ['Cliente', x => x.p.cliente_nome], ['Item', x => x.i.name], ['Quantidade', x => dfN(x.i.quantity), 'qtd'],
+  ['Preço unitário', x => dfN(x.i.price), 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments)], ['Observações do item', x => dfListar(x.i.observations)], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id]];
+const DF_XLS_FMT = {dia: 'dd/mm/yyyy', hora: 'dd/mm/yyyy hh:mm', valor: '"R$" #,##0.00', qtd: '#,##0.##'};
+function dfMontarExcel(ExcelJS, l) {
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Painel DRI'; wb.created = new Date();
+  const aba = (nome, cols, linhas) => {
+    const ws = wb.addWorksheet(nome, {views: [{state: 'frozen', ySplit: 1}]});
+    ws.columns = cols.map(([header, , t]) => ({header, style: {numFmt: t ? DF_XLS_FMT[t] : '@', alignment: {vertical: 'top'}}}));
+    linhas.forEach(x => ws.addRow(cols.map(([, f]) => { const v = cgLimpo(f(x)); return v === '' || v === undefined ? null : typeof v === 'number' || v instanceof Date || v === null ? v : String(v); })));
+    cols.forEach(([h, , t], i) => {
+      const c = ws.getColumn(i + 1); let w = h.length + 4;
+      c.eachCell((cel, r) => { if (r > 1 && cel.value != null) w = Math.max(w, t === 'dia' ? 12 : t === 'hora' ? 17 : t === 'valor' ? 14 : String(cel.value).length + 2); });
+      c.width = Math.min(w, 60);
+      if (w > 60) c.eachCell((cel, r) => { if (r > 1) cel.alignment = {vertical: 'top', wrapText: true}; });
+    });
+    const cab = ws.getRow(1); cab.numFmt = '@'; cab.font = {bold: true}; cab.alignment = {vertical: 'middle'}; cab.height = 22;
+    ws.autoFilter = {from: {row: 1, column: 1}, to: {row: Math.max(1, linhas.length + 1), column: cols.length}};
+  };
+  aba('Retiradas', DF_XLS_PEDIDO, l.filter(p => p.tipo === 'retirada')); aba('Entregas', DF_XLS_PEDIDO, l.filter(p => p.tipo === 'entrega'));
+  aba('Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map(i => ({p, i}))));
+  return wb;
+}
+async function dfExcel() {
+  const l = dfFiltrados(), b = $('#df-baixar'); if (!l.length || !ehAdriana()) return;
+  b.disabled = true; toast('Gerando a planilha…');
+  try {
+    const buf = await dfMontarExcel(await carregarExcelJS(), l).xlsx.writeBuffer(), o = dfPartes(Date.now()), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download = `Dom Francisco ${o.year}-${o.month}-${o.day} ${o.hour}h${o.minute}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`Planilha gerada com ${num(l.length)} pedido${l.length === 1 ? '' : 's'}.`);
+    // sem registrar_evento: o registro de atividades aparece para os outros administradores
+  } catch (e) { toast(`Não foi possível gerar a planilha: ${msgErro(e)}`, 'erro'); } finally { b.disabled = false; }
+}
+const DF_ACOES = {
+  'df-lista': d => dfAbrirLista(d.k), 'df-filtros': dfJanelaFiltros, 'df-ver': d => dfVer(d.id), 'df-ajuda': dfAjuda, 'df-excel': dfExcel, 'df-de-novo': () => dfCarregar(),
+  'df-escolher': d => { dfFecharLista(true); aplicarFiltro('domfrancisco', d.c, d.v); }, 'df-tirar': d => aplicarFiltro('domfrancisco', d.c, ''), 'df-buscar': () => $('.df-filtros .busca .ent').focus(),
+  'df-limpar': () => { const {ordem, dir} = E.F.domfrancisco; E.F.domfrancisco = {...DF_FILTROS, ordem, dir}; $('.df-filtros .busca .ent').value = ''; dfDesenhar(); },
+  'df-ordem': d => { const f = E.F.domfrancisco; f.dir = f.ordem === d.k && f.dir === 'asc' ? 'desc' : f.ordem === d.k ? 'asc' : ['agendado', 'total'].includes(d.k) ? 'desc' : 'asc'; f.ordem = d.k; $('#df-quadro').scrollTop = 0; dfDesenhar(); const b = $(`.df-tab [data-k="${d.k}"]`); if (b) b.focus(); },
+};
+
 /* ============================== BODYTECH ============================== */
 /* Cadastro de academias mantido pelo robô bodytech_supabase.py. Tudo é carregado de uma vez (são ~100 linhas)
    e a busca roda no próprio navegador: instantânea, sem acento, em qualquer ordem e tolerante a erro de digitação. */
@@ -3214,7 +3548,7 @@ function alternarTema() { const a = document.documentElement.dataset.theme || (m
 
 /* ============================== Ações ============================== */
 const ACOES = {
-  ...BT_ACOES, ...PT_ACOES,
+  ...BT_ACOES, ...PT_ACOES, ...DF_ACOES,
   'fechar': fecharJanela, 'sair': sair, 'tema': alternarTema, 'recarregar': recarregar, 'minha-conta': minhaConta, 'salvar-senha': salvarSenha,
   'pagina': d => { E.pag[d.k] = (E.pag[d.k] || 0) + Number(d.d); if (d.k === 'hist' || d.k === 'disp2') E.redesenharJanela && E.redesenharJanela(); else conteudoAtual(); },
   'filtros': d => abrirFiltros(d.t), 'ver-dia': d => verDia(d.iso),
