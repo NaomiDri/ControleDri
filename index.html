@@ -1001,9 +1001,11 @@ const moeda = v => v == null || v === '' ? '—' : Number(v).toLocaleString('pt-
 // Viagens: o valor que vale é o do PROCESSO (REQ), que é o que vai para pagamento; sem processo lido, usa a solicitação
 const temProcesso = v => v.processo_valor_total != null;
 const despViagem = v => temProcesso(v) ? (Number(v.processo_valor_total) || 0) : (Number(v.valor_total_despesas) || 0);
-const somaDespViagens = l => { const vistos = new Set(); return l.reduce((s, v) => {
-  if (temProcesso(v) && v.requisicao) { if (vistos.has(v.requisicao)) return s; vistos.add(v.requisicao); }   // processo com 2+ solicitações conta uma vez
-  return s + despViagem(v); }, 0); };
+// valor de cada viagem no total do painel: processo com 2+ solicitações conta uma vez, na primeira
+const valoresNoTotal = l => { const vistos = new Set(); return l.map(v => {
+  if (temProcesso(v) && v.requisicao) { if (vistos.has(v.requisicao)) return 0; vistos.add(v.requisicao); }
+  return despViagem(v); }); };
+const somaDespViagens = l => valoresNoTotal(l).reduce((s, x) => s + x, 0);
 const num = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', {maximumFractionDigits: 2});
 const iniciais = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 const normal = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -1048,7 +1050,9 @@ async function lerEmBlocos(tabela, {nome = '', colunas = '*', filtro = c => c, c
   return l;
 }
 function baixarArquivo(nome, conteudo) { const b = new Blob(['﻿' + conteudo], {type: 'text/csv;charset=utf-8'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
-const csvCel = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csvCel = v => { const s = v == null ? '' : String(v); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+// (fórmula do Excel só vai até 8.192 caracteres: texto maior ganha um espaço na frente)
+const csvTexto = s => /^\s*[=+\-@]|^\s*\d[\d.,:/\-\sE+]*$/i.test(s) && !/^\d{2}:\d{2}$/.test(s) ? s.length > 7500 ? ' ' + s : '=' + s.match(/[\s\S]{1,120}/gu).map(p => `"${p.replace(/"/g, '""')}"`).join('&') : s;
 const csv = (cab, linhas) => [cab.map(csvCel).join(';'), ...linhas.map(l => l.map(csvCel).join(';'))].join('\n');
 
 /* ============================== Estado ============================== */
@@ -1105,7 +1109,8 @@ async function aplicarFiltro(t, campo, valor) {
   if (t === 'personais' && campo === 'uf' && valor && f.academia && !(E.bt || []).some(a => a.id == f.academia && a.uf === valor)) f.academia = '';
   E.pag[t] = 0;
   $$(`[data-filtro="${t}"] [data-f]`).forEach(el => { if (el !== document.activeElement || el.dataset.f !== 'busca') el.value = f[el.dataset.f] ?? ''; });
-  if ((t === 'lembretes' || t === 'inicio') && f.de && (!E.carregadoDesde || f.de < E.carregadoDesde)) await carregarTudo();
+  const desde = t === 'lembretes' ? lembretesDesde() : t === 'inicio' ? f.de : '';
+  if (desde && (!E.carregadoDesde || desde < E.carregadoDesde)) await carregarTudo();
   if (t === 'log') { await buscarLog(); }
   if (t === 'viagens' && campo === 'quem') { f.situacao = ''; TELAS.viagens.montar(); }
   if (t === 'lugares' && campo === 'quem') { f.uf = ''; TELAS.lugares.montar(); }
@@ -1245,7 +1250,7 @@ document.addEventListener('click', ev => {
 async function carregarTudo(silencioso) {
   try {
     const padrao = somaDias(hojeISO(), -90);
-    const desde = [padrao, E.F.lembretes.de, E.F.inicio.de, E.agMin].filter(Boolean).sort()[0];
+    const desde = [padrao, lembretesDesde(), E.F.inicio.de, E.agMin].filter(Boolean).sort()[0];
     const [lem, disp, via, exe, comp, tar, cfg, pes] = await Promise.all([
       lerEmBlocos('lembretes', {nome: 'lembretes', filtro: c => c.gte('data_evento', desde).order('data_evento'), teto: 10000}),
       lerEmBlocos('disparos', {nome: 'avisos enviados', colunas: 'id,lembrete_id,dias_antes,data_ref,status,enviado_em', filtro: c => c.gte('data_ref', somaDias(hojeISO(), -60)).order('id', {ascending: false}), teto: 3000}),
@@ -1721,6 +1726,7 @@ function imprimirAgenda() {
 }
 
 /* ============================== LEMBRETES ============================== */
+const lembretesDesde = () => E.F.lembretes.de || (E.F.lembretes.ate ? '1900-01-01' : '');   // só "Até" preenchido: lê desde o primeiro
 function lembretesFiltrados() {
   const f = E.F.lembretes, b = normal(f.busca), hj = hojeISO();
   const de = f.de || (f.preset === '' ? hj : ''), ate = f.ate;
@@ -1753,7 +1759,7 @@ TELAS.lembretes = {
   montar() {
     $('#principal').innerHTML = `
       <div class="topo"><div><h1>Lembretes</h1><div class="sub" id="lem-sub"></div></div>
-        <div class="acoes"><button class="btn icone" data-acao="exportar-lembretes" title="Exportar para Excel (CSV)" aria-label="Exportar">${ic('baixar')}</button><button class="btn icone" data-acao="recarregar" title="Atualizar" aria-label="Atualizar">${ic('atualizar')}</button><button class="btn prim" data-acao="novo-lembrete">${ic('mais')}Novo<span class="rotulo-longo">&nbsp;lembrete</span></button></div></div>
+        <div class="acoes"><button class="btn icone" data-acao="exportar-lembretes" title="Baixar a lista em Excel" aria-label="Exportar">${ic('baixar')}</button><button class="btn icone" data-acao="recarregar" title="Atualizar" aria-label="Atualizar">${ic('atualizar')}</button><button class="btn prim" data-acao="novo-lembrete">${ic('mais')}Novo<span class="rotulo-longo">&nbsp;lembrete</span></button></div></div>
       <div class="filtros" data-filtro="lembretes">
         <label class="busca campo"><span class="sr">Buscar</span>${ic('busca')}<input class="ent" data-f="busca" placeholder="Buscar título, descrição ou contato" value="${esc(E.F.lembretes.busca)}"></label>
         <span class="f-extra" style="display:contents">${filtrosLembretes()}</span>
@@ -1922,9 +1928,9 @@ const CG_EXTRAS = [   // ocultas: tudo o mais que o robô guarda
 ];
 const CG_EXTRAS_VISIVEIS = ['Grupo', 'ListaOficialConfea'];   // aparecem logo depois das colunas da planilha do SISPAD
 const CG_SOMAS = ['Diarias', 'MD', 'ValorDT', 'ValorTotalPago', 'ValorTrechosTotal'];
-const CG_DATAS = ['DataCadastro', 'DataInicioEvento', 'DataFimEvento'];
+const CG_DATAS = ['DataCadastro', 'DataInicioEvento', 'DataFimEvento', 'DataIda', 'DataVolta', 'LidoEm'];
 const CG_MOEDA = ['ValorVigente', 'ValorDiarias', 'ValorAT', 'ValorMD', 'ValorJeton', 'ValorComplemento', 'ValorDT', 'ValorTotalPago',
-                  'TaxaEmbarqueTrechos', 'ValorTrechos', 'ValorTrechosTotal'];
+                  'TaxaEmbarqueTrechos', 'ValorTrechos', 'ValorTrechosTotal', 'ValorTotalDespesasMarcadas', 'ValorTotalOficialRelatorio', 'ValorDTCadastrado'];
 
 const cgN = x => { const n = Number(x); return isFinite(n) ? n : 0; };
 const cgR = x => Math.round(x * 100) / 100;
@@ -2043,7 +2049,7 @@ function linhaConsultaGeral(v) {
     CidadeEvento: String(cidade).toUpperCase(), UFevento: uf,
     CentroCusto: v.centro_custo || '', DescricaoCentroCusto: ccs.map(c => c.replace(/^[\d.]+\s*-\s*/, '')).join(', '),
     ClasseDiaria: tipoPessoa, Diarias: diarias, AT: at, MD: md, Jeton: jet, TipoBeneficiario: tipoPessoa.replace(/^\d+\s*-\s*/, ''),
-    ValorVigente: unitDiaria != null ? cgR(unitDiaria) : 0, ValorDiarias: cgR(vDiar), ValorAT: cgR(vAT), ValorMD: cgR(vMD),
+    ValorVigente: unitDiaria != null ? cgR(unitDiaria) : '', ValorDiarias: cgR(vDiar), ValorAT: cgR(vAT), ValorMD: cgR(vMD),
     ValorJeton: cgR(vJet), ValorComplemento: cgR(vComp), ValorDT: cgR(valorDT), TotalKM: cgR(km || dt.km),
     TrechoTerrestre: desl.length ? cgCadeia(desl) : '', Nacional: intl ? 'Não' : 'Sim', Cambio: '',
     ValorTotalPago: cgR(v.valor_total_oficial != null ? cgN(v.valor_total_oficial) : cgN(v.valor_total_despesas)),
@@ -2056,6 +2062,7 @@ function linhaConsultaGeral(v) {
   });
   r._dt = dt.tipo;
   for (const [n, c] of CG_EXTRAS) r[n] = c ? (v[c] === true ? 'Sim' : v[c] === false ? 'Não' : v[c] ?? '') : '';
+  r.DataIda = cgData(v.data_ida); r.DataVolta = cgData(v.data_volta); r.LidoEm = dfHora(v.ultima_leitura_em);
   r.Localizadores = pas.map(p => p.localizador).filter(Boolean).join(', ');
   r.CiasAereas = [...new Set(pas.map(p => p.cia).filter(Boolean))].join(', ');
   r.SituacaoPassagens = (v.passagens || []).map(p => `${p.localizador || ''} ${p.situacao || ''}`.trim()).filter(Boolean).join(', ');
@@ -2070,14 +2077,13 @@ const CG_LARG = {Beneficiario: 32, Cargo: 22, Entidade: 11, CodigoSolicitacao: 1
 const CG_CENTRO = ['Entidade', 'CodigoSolicitacao', 'Requisicao', 'Situacao', 'TipoSolicitacao', 'DataCadastro', 'DataInicioEvento', 'DataFimEvento',
   'UFevento', 'CentroCusto', 'Diarias', 'AT', 'MD', 'Jeton', 'Nacional', 'TotalKM', 'Cambio', 'TrechoAereo', 'HorarioVoos', 'DataEmissaoBilhete'];
 
-// remove caracteres que o XML do Excel não aceita (controles invisíveis colados de outros sistemas) e limita o tamanho da célula
-const cgLimpo = x => typeof x === 'number' ? (isFinite(x) ? x : '') : x instanceof Date ? (isNaN(x) ? '' : x) : x != null && typeof x === 'object' ? JSON.stringify(x).slice(0, 32000) : typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '').slice(0, 32000) : x;
+// remove caracteres que o XML do Excel não aceita (controles invisíveis colados de outros sistemas)
+const cgLimpo = x => typeof x === 'number' ? (isFinite(x) ? x : '') : x instanceof Date ? (isNaN(x) ? '' : x) : x != null && typeof x === 'object' ? JSON.stringify(x) : typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '') : x;
 async function montarConsultaGeral(ExcelJS, viagens, titulo = '') {
-  const linhas = viagens.map(linhaConsultaGeral).map(l => { for (const k in l) l[k] = cgLimpo(l[k]); return l; });
+  const linhas = viagens.map(linhaConsultaGeral).map(l => { for (const k in l) l[k] = cgLimpo(typeof l[k] === 'string' ? l[k].slice(0, XLS_CELULA) : l[k]); return l; });   // o texto inteiro está na aba Viagens
   const cols = [...CG_COLUNAS.map(([n, oc, w]) => ({n, oc: !!oc, w: CG_LARG[n] || w})), ...CG_EXTRAS.map(([n]) => ({n, oc: !CG_EXTRAS_VISIVEIS.includes(n), w: n === 'ListaOficialConfea' ? 30 : 20}))];
   const AZUL = 'FF00509B', AZUL_ESC = 'FF00305E', OURO = 'FFBA9705', LISTRA = 'FFF2F7FC', LINHA = 'FFDFE5EC', TOT = 'FFE6F0FA', TINTA = 'FF161D24';
-  const wb = new ExcelJS.Workbook();
-  wb.creator = 'Painel DRI'; wb.created = new Date(); wb.title = titulo || 'Consulta Geral SISPAD';
+  const wb = novaPlanilha(ExcelJS); wb.title = titulo || 'Consulta Geral SISPAD';
   const ws = wb.addWorksheet('GRL', {
     views: [{state: 'frozen', xSplit: 1, ySplit: 1, zoomScale: 100}],
     properties: {defaultRowHeight: 18, dyDescent: 0.25},
@@ -2092,13 +2098,14 @@ async function montarConsultaGeral(ExcelJS, viagens, titulo = '') {
   (linhas.length ? linhas : [{}]).forEach((l, k) => { ws.getRow(k + 2).values = cols.map(c => vazio(l[c.n])); });
   const ult = 1 + Math.max(linhas.length, 1), tot = ult + 1;
   const letraDe = n => ws.getColumn(cols.findIndex(c => c.n === n) + 1).letter;
+  const soma = n => cgR(linhas.reduce((a, l) => a + cgN(l[n]), 0));
   ws.autoFilter = {from: {row: 1, column: 1}, to: {row: ult, column: cols.length}};
   ws.getCell(tot, 1).value = 'Total';
-  for (const n of CG_SOMAS) ws.getCell(`${letraDe(n)}${tot}`).value = {formula: `SUBTOTAL(109,${letraDe(n)}2:${letraDe(n)}${ult})`};   // acompanha o filtro
+  for (const n of CG_SOMAS) ws.getCell(`${letraDe(n)}${tot}`).value = {formula: `SUBTOTAL(109,${letraDe(n)}2:${letraDe(n)}${ult})`, result: soma(n)};   // acompanha o filtro; o resultado vai pronto para quem não recalcula
   const borda = cor => ({style: 'thin', color: {argb: cor}});
   cols.forEach((c, i) => {
-    // zeros ficam em branco (o valor continua 0 para filtros e somas)
-    const num = CG_MOEDA.includes(c.n) || c.n === 'TotalKM' ? '#,##0.00;-#,##0.00;;@' : CG_DATAS.includes(c.n) ? 'dd/mm/yyyy hh:mm' : ['Diarias', 'AT', 'MD', 'Jeton'].includes(c.n) ? '0.##;-0.##;;@' : null;
+    // zero aparece como zero; em branco é só o que o SISPAD não informou
+    const num = CG_MOEDA.includes(c.n) || c.n === 'TotalKM' ? '#,##0.00' : CG_DATAS.includes(c.n) ? 'dd/mm/yyyy hh:mm' : null;
     const horiz = CG_CENTRO.includes(c.n) ? 'center' : (CG_MOEDA.includes(c.n) || c.n === 'TotalKM') ? 'right' : 'left';
     // cabeçalho
     const h = ws.getCell(1, i + 1);
@@ -2113,7 +2120,7 @@ async function montarConsultaGeral(ExcelJS, viagens, titulo = '') {
       cel.alignment = {vertical: 'middle', horizontal: horiz, wrapText: false, indent: horiz === 'left' ? 1 : 0};
       cel.border = {bottom: borda(LINHA), left: borda(LINHA), right: borda(LINHA)};
       if (r % 2 === 1) cel.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: LISTRA}};
-      if (num) cel.numFmt = num;
+      if (num) cel.numFmt = xlsSemHora(cel.value) ? XLS_FMT.dia : num;
     }
     // totais
     const t = ws.getCell(tot, i + 1);
@@ -2147,7 +2154,7 @@ async function montarConsultaGeral(ExcelJS, viagens, titulo = '') {
   rot.font = {name: 'Calibri', size: 11, bold: true, color: {argb: AZUL_ESC}};
   rot.alignment = {vertical: 'middle', horizontal: 'right'};
   const val = ws.getCell(g, ci('ValorTrechosTotal'));
-  val.value = {formula: `${letra('ValorTotalPago')}${tot}+${letra('ValorTrechosTotal')}${tot}`};
+  val.value = {formula: `${letra('ValorTotalPago')}${tot}+${letra('ValorTrechosTotal')}${tot}`, result: cgR(soma('ValorTotalPago') + soma('ValorTrechosTotal'))};
   val.numFmt = '#,##0.00';
   val.border = {top: borda(AZUL_ESC), bottom: borda(AZUL_ESC), left: borda(AZUL_ESC), right: borda(AZUL_ESC)};
   val.font = {name: 'Calibri', size: 11, bold: true, color: {argb: 'FFFFFFFF'}};
@@ -2161,6 +2168,7 @@ async function montarConsultaGeral(ExcelJS, viagens, titulo = '') {
       c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: fundo}};
     });
   }
+  abasViagens(wb, viagens, titulo);
   return {wb, linhas};
 }
 
@@ -2412,12 +2420,134 @@ function textoTrechoTerrestre(v) {
     ? `${d.origem || ''} -> ${d.destino || ''}${d.km != null ? ` (${String(d.km).replace('.', ',')} km)` : ''}${d.fonte ? ` [fonte: ${d.fonte}]` : ''}`
     : `Trecho não informado no SISPAD (${String(d.km ?? '').replace('.', ',')} km de DT pagos no processo)`).join('; ');
 }
+/* ============================== ARQUIVOS (Excel e CSV) ============================== */
+/* Colunas de cada arquivo: [título, campo do banco, tipo, como mostrar(valor, linha)]. Campo que o banco ganhar depois
+   entra sozinho no fim, com o nome do banco. O que fica de fora de propósito está na lista de internos de cada arquivo. */
+const XLS_CELULA = 32767;   // limite de caracteres de uma célula do Excel
+const XLS_FMT = {dia: 'dd/mm/yyyy', hora: 'dd/mm/yyyy hh:mm:ss', quando: 'dd/mm/yyyy hh:mm', valor: '"R$" #,##0.00', qtd: 'General', coord: '0.0000000'};
+const XLS_LARG = {dia: 12, hora: 20, quando: 17, valor: 16};
+const xlsSemHora = v => v instanceof Date && !(v.getUTCHours() || v.getUTCMinutes() || v.getUTCSeconds());
+function colunasDe(defs, linhas, internos = []) {
+  const ja = new Set([...defs.map(d => d[1]), ...internos]), novos = new Set(linhas.flatMap(x => Object.keys(x)));
+  return [...defs, ...[...novos].filter(k => k[0] !== '_' && !ja.has(k)).map(k => [k, k])].map(([r, k, t, f]) => [r, x => f ? f(x[k], x) : x[k], t]);
+}
+const textoItem = o => o && typeof o === 'object' ? Object.entries(o).filter(([, x]) => x != null && x !== '').map(([k, x]) => `${rotuloItem(k)}: ${textoValor(x)}`).join(', ') : String(o ?? '');
+const textoValor = v => v == null ? '' : v === true ? 'Sim' : v === false ? 'Não' : typeof v === 'number' ? String(v).replace('.', ',') : Array.isArray(v) ? v.map(textoItem).join(' | ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
+/* Valor do banco -> valor da célula. Data ou número que não dá para converter continua como texto: nada se perde. */
+function xlsValor(v, t) {
+  if (v == null || v === '') return null;
+  if (t === 'valor' || t === 'qtd' || t === 'coord') return isFinite(Number(v)) ? Number(v) : String(v);
+  if (t === 'dia' || t === 'hora' || t === 'quando') {
+    const s = String(v), d = t === 'dia' ? dfDia(s) : t === 'hora' ? dfHora(s) : /^\d{2}\/\d{2}\/\d{4}( \d{2}:\d{2})?$/.test(s) ? cgData(s) : null;
+    return d && !isNaN(d) && d.getUTCFullYear() >= 1900 && (t !== 'quando' || d.getUTCDate() === Number(s.slice(0, 2))) ? d : s;
+  }
+  const s = cgLimpo(t === 'json' ? JSON.stringify(v) : textoValor(v)); return s === '' ? null : s;
+}
+const novaPlanilha = ExcelJS => { const wb = new ExcelJS.Workbook(); wb.creator = 'Painel DRI'; wb.created = new Date(); return wb; };
+/* Colunas e valores prontos, 1 linha por registro. Texto maior que a célula do Excel continua na coluna ao lado, "(parte 2)". */
+function matriz(cols, linhas, valor) {
+  const partes = v => typeof v === 'string' && v.length > XLS_CELULA ? v.match(/[\s\S]{1,16000}/gu) : [v];
+  const vals = linhas.map(x => cols.map(([, f, t]) => partes(valor(f(x), t))));
+  const todas = cols.flatMap(([h, , t], i) => Array.from({length: vals.reduce((n, l) => Math.max(n, l[i].length), 1)}, (_, p) => ({h: p ? `${h} (parte ${p + 1})` : h, t, i, p})));
+  return {todas, vals: vals.map(l => todas.map(({i, p}) => l[i][p] ?? null))};
+}
+/* Uma aba. Texto entra sempre como texto, nunca como fórmula. */
+function xlsAba(wb, nome, cols, linhas) {
+  const {todas, vals} = matriz(cols, linhas, xlsValor);
+  const ws = wb.addWorksheet(nome, {views: [{state: 'frozen', ySplit: 1}]});
+  ws.columns = todas.map(({h, t}) => ({header: h, style: {numFmt: XLS_FMT[t] || '@', alignment: {vertical: 'top'}}}));
+  vals.forEach(l => ws.addRow(l));
+  todas.forEach(({h, t}, k) => {
+    const c = ws.getColumn(k + 1); let w = h.length + 4;
+    c.eachCell((cel, r) => { if (r > 1 && cel.value != null) { w = Math.max(w, XLS_LARG[t] || String(cel.value).length + 2); if (t === 'quando' && xlsSemHora(cel.value)) cel.numFmt = XLS_FMT.dia; } });
+    c.width = Math.min(w, 60);
+    if (w > 60 && t !== 'json' && t !== 'longo') c.eachCell((cel, r) => { if (r > 1) cel.alignment = {vertical: 'top', wrapText: true}; });
+  });
+  const cab = ws.getRow(1); cab.numFmt = '@'; cab.font = {bold: true}; cab.alignment = {vertical: 'middle'}; cab.height = 22;
+  ws.autoFilter = {from: {row: 1, column: 1}, to: {row: linhas.length + 1, column: todas.length}};
+}
+async function baixarPlanilha(nome, wb) {
+  const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+/* Filtros ligados na tela, para o nome do arquivo. */
+function filtrosDaTela(t) {
+  const f = E.F[t], sel = $$(`#principal [data-filtro="${t}"] select[data-f]`).filter(s => s.dataset.f !== 'preset' && f[s.dataset.f]);
+  const l = sel.map(s => { const o = [...s.options].find(x => x.value === String(f[s.dataset.f])); return o ? o.text.replace(/ · \d+$/, '') : f[s.dataset.f]; });
+  return [...l, textoPeriodo(f.de, f.ate), (f.busca || '').trim() && `busca ${f.busca.trim()}`];
+}
+const nomeArquivo = (base, filtros, ext) => { const f = filtros.filter(Boolean).join(', ').replace(/\u2014/g, '-').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, 150).trim(); return `${base}${f ? ` (${f})` : ''}.${ext}`; };
+/* Exportação de uma lista simples: abas = [[nome, colunas, linhas], ...]. A 1ª aba é a lista da tela. */
+async function exportarLista(nome, abas, oQue) {
+  const n = abas[0][2].length; toast('Gerando a planilha…');
+  try {
+    const wb = novaPlanilha(await carregarExcelJS());
+    abas.forEach(a => xlsAba(wb, ...a)); await baixarPlanilha(nome, wb);
+    toast(`Planilha gerada com ${num(n)} linha${n === 1 ? '' : 's'}.`);
+    sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `${oQue} (${n} registros)`}}).then(() => {}, () => {});
+  } catch (e) { toast('Não consegui gerar a planilha: ' + (e.message || e), 'erro'); }
+}
+const aindaCarregando = () => toast('A lista ainda está carregando. Espere um momento e tente de novo.', 'erro');
+
+/* ---- viagens: todos os campos ---- */
+const VIA_CAMPOS = [
+  ['Beneficiário', 'beneficiario'], ['Grupo', 'grupo', '', g => g === 'conselheiro_federal' ? 'Conselheiro federal' : 'Presidente'], ['Cargo na viagem (SISPAD)', 'cargo'],
+  ['Lista oficial do Confea', '', '', (_, v) => v.grupo === 'conselheiro_federal' ? rotuloPapel(pessoaSispad(v.id_pessoa_sispad)) : 'Presidente'],
+  ['Solicitação', 'codigo_solicitacao'], ['Processo', 'requisicao'], ['Situação solicitação', 'situacao_solicitacao'], ['Situação processo', 'situacao_processo'], ['Evento', 'titulo_evento'],
+  ['Início', 'data_inicio_evento', 'dia'], ['Término', 'data_fim_evento', 'dia'], ['Origem', 'origem'], ['Destino', 'destino'], ['Solicitante', 'solicitante'], ['Centro de custo', 'centro_custo'],
+  ['Diárias', 'qtd_diarias', 'qtd'], ['Valor diárias', 'valor_diarias', 'valor'], ['Valor AT', 'valor_at', 'valor'], ['Valor jeton', 'valor_jeton', 'valor'], ['Total despesas', 'valor_total_despesas', 'valor'], ['Total oficial', 'valor_total_oficial', 'valor'],
+  ['Trecho aéreo', 'trecho_aereo'], ['Trecho terrestre', '', '', (_, v) => textoTrechoTerrestre(v)], ['Localizador', 'localizador'], ['Valor passagens', 'valor_passagens', 'valor'],
+  ['Processo: total pago', 'processo_valor_total', 'valor'], ['Processo: pagamento', 'processo_data_pagamento', 'quando'], ['Processo: diárias', 'processo_qtd_diarias', 'qtd'], ['Processo: valor diárias', 'processo_valor_diarias', 'valor'],
+  ['Processo: AT', 'processo_valor_at', 'valor'], ['Processo: DT', 'processo_valor_dt', 'valor'], ['Processo: jeton', 'processo_valor_jeton', 'valor'], ['Processo: SEI', 'processo_sei'], ['Processo: leitura', 'leitura_processo'],
+  ['Valor contado no total do painel', '_noTotal', 'valor'],
+  ['Hora de início', 'hora_inicio_evento'], ['Hora de término', 'hora_fim_evento'], ['Descrição do evento', 'descricao_evento', 'longo'], ['Observação', 'observacao', 'longo'], ['Autorizador', 'autorizador'], ['Participação', 'participacao'], ['Tipo de pessoa', 'tipo_pessoa'],
+  ['Função', 'funcao'], ['Entidade', 'entidade'], ['Tipo de solicitação', 'tipo_solicitacao'], ['Data de cadastro', 'data_cadastro', 'quando'],
+  ['Data de ida', 'data_ida', 'dia'], ['Hora de ida', 'hora_ida'], ['Data de volta', 'data_volta', 'dia'], ['Hora de volta', 'hora_volta'], ['Deslocamento de ida', 'deslocamento_ida', 'quando'], ['Deslocamento de volta', 'deslocamento_volta', 'quando'],
+  ['Nível da diária', 'nivel_diaria'], ['Qtd. AT', 'qtd_at', 'qtd'], ['Qtd. MD', 'qtd_md', 'qtd'], ['Valor MD', 'valor_md', 'valor'], ['Qtd. jeton', 'qtd_jeton', 'qtd'], ['DT marcado', 'dt_marcado'], ['Valor DT marcado', 'valor_dt_marcado', 'valor'],
+  ['Km de DT cadastrado', 'dt_km_cadastrado', 'qtd'], ['Valor DT cadastrado', 'valor_dt_cadastrado', 'valor'], ['Despesas não marcadas', 'despesas_nao_marcadas'],
+  ['Embarque', 'embarque_voo'], ['Companhia aérea', 'cia_aerea'], ['Emissão do bilhete', 'data_emissao_bilhete'], ['Taxa de embarque', 'taxa_embarque', 'valor'],
+  ['Processo: situação', 'processo_situacao'], ['Processo: pago em', 'processo_pago_em', 'dia'], ['Processo: valor MD', 'processo_valor_md', 'valor'], ['Processo: complemento', 'processo_valor_complemento', 'valor'], ['Processo: outros valores', 'processo_valor_outros', 'valor'],
+  ['Processo: tipo de pessoa', 'processo_tipo_pessoa'], ['Processo: ida', 'processo_ida', 'quando'], ['Processo: volta', 'processo_volta', 'quando'], ['Processo: tipo de recibo', 'processo_tipo_recibo'], ['Processo: observação', 'processo_observacao', 'longo'],
+  ['Processo: observação das solicitações', 'processo_obs_solicitacoes', 'longo'], ['Processo: prestação de contas', 'processo_prestacao_contas_em', 'dia'], ['Processo: situação das passagens', 'processo_situacao_passagens'], ['Processo: solicitações', 'processo_solicitacoes'],
+  ['No relatório oficial', 'no_relatorio_oficial'], ['Origem do registro', 'registro_origem'], ['Leitura da ficha', 'leitura_ficha'], ['Veio na última leitura', 'presente_ultima_extracao'],
+  ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Última leitura em', 'ultima_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'],
+  ['Código da solicitação no SISPAD', 'cod_sispad'], ['Código do processo no SISPAD', 'processo_cod'], ['Código da pessoa no SISPAD', 'id_pessoa_sispad'], ['Execução do robô', 'execucao_id'], ['Código no painel', 'id'],
+  ['Despesas da solicitação', 'despesas', 'lista'], ['Despesas da solicitação (todas)', 'despesas_todas', 'lista'], ['Deslocamentos', 'deslocamentos', 'lista'], ['Passagens', 'passagens', 'lista'], ['Processo: despesas', 'processo_despesas', 'lista'],
+  ['Processo: passagens', 'processo_passagens', 'lista'], ['Processo: passagens terrestres', 'processo_passagens_terrestres', 'lista'], ['Processo: hospedagens', 'processo_hospedagens', 'lista'], ['Processo: eventos', 'processo_eventos', 'lista'],
+  ['Registro como veio do SISPAD', 'campos_brutos', 'json'],
+];
+/* No Excel, cada lista vira uma aba com 1 linha por item. */
+const VIA_LISTAS = [['Despesas', 'despesas_todas', 'despesas'], ['Deslocamentos', 'deslocamentos'], ['Passagens', 'passagens'], ['Despesas do processo', 'processo_despesas'], ['Passagens do processo', 'processo_passagens'],
+  ['Passagens terrestres', 'processo_passagens_terrestres'], ['Hospedagens', 'processo_hospedagens'], ['Eventos do processo', 'processo_eventos']];
+const ITEM_ROT = {cia: 'Companhia', emissao: 'Emissão', situacao: 'Situação', remarcacao: 'Remarcação', taxa_embarque: 'Taxa de embarque', taxa_du: 'Taxa DU', valor_unitario: 'Valor unitário', qtd_estorno: 'Qtd. de estorno', qtd_acrescimo: 'Qtd. de acréscimo',
+  centro_custo: 'Centro de custo', marcada: 'Marcada para pagamento', localizador_cia: 'Localizador da companhia', inicio: 'Início', termino: 'Término', solicitacao: 'Solicitação do evento', sei: 'SEI'};
+const rotuloItem = k => ITEM_ROT[k] || dfTexto(k);
+const tipoItem = k => /^(valor|tarifa|taxa|remarcacao)/.test(k) ? 'valor' : /^(quantidade|qtd|km)/.test(k) ? 'qtd' : /^(embarque|desembarque|emissao|inicio|termino|data)$/.test(k) ? 'quando' : '';
+const viagensParaArquivo = l => { const t = valoresNoTotal(l); return l.map((v, i) => ({...v, _noTotal: t[i]})); };
+function abasViagens(wb, viagens, titulo) {
+  const l = viagensParaArquivo(viagens), canc = l.filter(v => /cancel/i.test(`${v.situacao_processo} ${v.situacao_solicitacao}`)), pas = x => x.reduce((s, v) => s + cgN(v.valor_passagens), 0);
+  xlsAba(wb, 'Viagens', colunasDe(VIA_CAMPOS.filter(c => c[2] !== 'lista'), l, VIA_CAMPOS.map(c => c[1])), l);
+  for (const [nome, ...campos] of VIA_LISTAS) {
+    const itens = l.flatMap(v => (v[campos.find(c => (v[c] || []).length)] || []).map((i, n) => ({v, i, n: n + 1})));
+    xlsAba(wb, nome, [['Solicitação', x => x.v.codigo_solicitacao], ['Processo', x => x.v.requisicao], ['Beneficiário', x => x.v.beneficiario], ['Item', x => x.n, 'qtd'],
+      ...[...new Set(itens.flatMap(x => Object.keys(x.i)))].map(k => [rotuloItem(k), x => x.i[k], tipoItem(k)])], itens);
+  }
+  const soma = x => cgR(x.reduce((s, v) => s + v._noTotal, 0));
+  xlsAba(wb, 'Resumo', [['Medida', x => x[0]], ['Quantidade', x => x[1], 'qtd'], ['Valor', x => x[2], 'valor'], ['O que é', x => x[3]]], [
+    ['Viagens neste arquivo', l.length, null, titulo], ['Despesas no processo', null, soma(l), 'Igual ao cartão "Despesas (processo)" da tela Viagens. Sem processo lido, vale a solicitação.'],
+    ['Passagens aéreas', null, cgR(pas(l)), 'Igual ao cartão "Passagens aéreas" da tela Viagens.'],
+    ['ValorTotalPago da aba GRL', null, cgR(l.reduce((s, v) => s + cgN(v.valor_total_oficial ?? v.valor_total_despesas), 0)), 'Total da solicitação, como na planilha do SISPAD. Difere do processo quando o pagamento foi outro.'],
+    ['Viagens canceladas incluídas acima', canc.length, soma(canc), 'Despesas no processo das viagens com processo ou solicitação cancelada.'],
+    ['Passagens das viagens canceladas', null, cgR(pas(canc)), 'Passagens aéreas dessas mesmas viagens.']]);
+}
+const csvValor = (v, t) => v == null || v === '' ? '' : t === 'valor' ? Number(v).toFixed(2).replace('.', ',') : t === 'qtd' ? String(v).replace('.', ',') : t === 'dia' ? dataBR(v) : t === 'quando' ? v
+  : t === 'hora' ? (o => `${o.day}/${o.month}/${o.year} ${o.hour}:${o.minute}:${o.second}`)(dfPartes(v)) : t === 'json' ? JSON.stringify(v) : textoValor(v);
+const csvTipoTexto = t => !XLS_FMT[t];
 function exportarViagensCSV() {
-  const l = viagensFiltradas(), br = x => typeof x === 'number' ? String(x).replace('.', ',') : x;
-  baixarArquivo(`viagens_sispad_${E.F.viagens.quem === 'presidente' ? 'presidente' : 'conselheiros'}_${hojeISO()}.csv`, csv(['Beneficiário', 'Grupo', 'Cargo na viagem (SISPAD)', 'Lista oficial do Confea', 'Solicitação', 'Processo', 'Situação solicitação', 'Situação processo', 'Evento', 'Início', 'Término', 'Origem', 'Destino', 'Solicitante', 'Centro de custo', 'Diárias', 'Valor diárias', 'Valor AT', 'Valor jeton', 'Total despesas', 'Total oficial', 'Trecho aéreo', 'Trecho terrestre', 'Localizador', 'Valor passagens',
-    'Processo: total pago', 'Processo: pagamento', 'Processo: diárias', 'Processo: valor diárias', 'Processo: AT', 'Processo: DT', 'Processo: jeton', 'Processo: SEI', 'Processo: leitura'],
-    l.map(v => [v.beneficiario, v.grupo === 'conselheiro_federal' ? 'Conselheiro federal' : 'Presidente', v.cargo, v.grupo === 'conselheiro_federal' ? rotuloPapel(pessoaSispad(v.id_pessoa_sispad)) : '', v.codigo_solicitacao, v.requisicao, v.situacao_solicitacao, v.situacao_processo, v.titulo_evento, dataBR(v.data_inicio_evento), dataBR(v.data_fim_evento), v.origem, v.destino, v.solicitante, v.centro_custo, v.qtd_diarias, v.valor_diarias, v.valor_at, v.valor_jeton, v.valor_total_despesas, v.valor_total_oficial, v.trecho_aereo, textoTrechoTerrestre(v), v.localizador, v.valor_passagens,
-      v.processo_valor_total, v.processo_data_pagamento, v.processo_qtd_diarias, v.processo_valor_diarias, v.processo_valor_at, v.processo_valor_dt, v.processo_valor_jeton, v.processo_sei, v.leitura_processo].map(br))));
+  if (!E.carregadoDesde) return aindaCarregando();
+  const l = viagensFiltradas(), {todas, vals} = matriz(colunasDe(VIA_CAMPOS, l), viagensParaArquivo(l), csvValor);
+  baixarArquivo(nomeArquivo(`viagens_sispad_${hojeISO()}`, filtrosDaTela('viagens'), 'csv'), csv(todas.map(c => c.h), vals.map(l => l.map((v, k) => v && csvTipoTexto(todas[k].t) ? csvTexto(v) : v))));
   sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `a lista de viagens (${l.length} registros)`}}).then(() => {}, () => {});
 }
 let _excelJS = null;
@@ -2426,6 +2556,7 @@ function carregarExcelJS() {
   return _excelJS || (_excelJS = new Promise((ok, falha) => {
     const s = document.createElement('script');
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+    s.integrity = 'sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw=='; s.crossOrigin = 'anonymous';   // só roda se for o arquivo conferido
     s.onload = () => ok(window.ExcelJS); s.onerror = () => { _excelJS = null; falha(new Error('sem internet para gerar o Excel')); };
     document.head.appendChild(s);
   }));
@@ -2440,15 +2571,13 @@ function viagensParaExcel(quem) {
   return quem === 'todos' ? [...E.viagens, ...viagensDeQuem('conselheiros')] : viagensDeQuem(quem).slice();
 }
 async function exportarConsultaGeral(lista, rotulo, sufixo = '') {
+  if (!E.carregadoDesde) return aindaCarregando();
   if (!lista.length) return toast('Nenhuma viagem para exportar nesse período.', 'erro');
   toast('Gerando a planilha…');
   try {
     const ExcelJS = await carregarExcelJS();
     const {wb} = await montarConsultaGeral(ExcelJS, ordenarParaExcel(lista), rotulo);
-    const buf = await wb.xlsx.writeBuffer();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    a.download = `CONSULTA_GERAL_SISPAD_${sufixo ? sufixo + '_' : ''}${hojeISO()}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    await baixarPlanilha(`CONSULTA_GERAL_SISPAD_${sufixo ? sufixo + '_' : ''}${hojeISO()}.xlsx`, wb);
     toast(`Planilha gerada com ${lista.length} viage${lista.length === 1 ? 'm' : 'ns'}.`);
     sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `a Consulta Geral de viagens (${lista.length} registros${rotulo ? ', ' + rotulo : ''})`}}).then(() => {}, () => {});
   } catch (e) { toast('Não consegui gerar a planilha: ' + (e.message || e), 'erro'); }
@@ -2467,10 +2596,12 @@ function viagensDoInicio() {
   return {lista: E.viagens.filter(v => { const p = periodoViagem(v); return p.ida && p.ida <= ate && p.volta >= f.de && !/cancel/i.test(v.situacao_solicitacao || ''); }), rotulo: textoPeriodo(f.de, ate)};
 }
 function baixarExcelInicio() { const l = viagensParaExcel('todos'); exportarConsultaGeral(l, `Presidente e conselheiros federais · ${periodoTotal(l)}`, 'PRESIDENTE_E_CONSELHEIROS'); }
+const LEM_CAMPOS = [['Título', 'titulo'], ['Descrição', 'descricao'], ['Data', 'data_evento', 'dia'], ['Hora', 'hora_evento', '', h => (h || '').replace(/^(\d\d:\d\d):00$/, '$1')], ['Telefone', 'telefone'], ['E-mail', 'email'], ['Avisos', 'avisos', '', a => textoAvisos(a)], ['Situação', 'status'],
+  ['Aviso de hoje', '', '', (_, l) => (avisoHoje(l) || {}).status], ['Criado por', 'criado_por_nome'], ['Criado em', 'criado_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'], ['Código na planilha antiga', 'id_antigo'], ['Código do lembrete', 'id']];
 function exportarLembretes() {
-  const l = lembretesFiltrados();
-  baixarArquivo(`lembretes_${hojeISO()}.csv`, csv(['Título', 'Descrição', 'Data', 'Hora', 'Telefone', 'E-mail', 'Avisos', 'Situação', 'Criado por', 'Criado em'], l.map(x => [x.titulo, x.descricao, dataBR(x.data_evento), (x.hora_evento || '').slice(0, 5), x.telefone, x.email, textoAvisos(x.avisos), x.status, x.criado_por_nome, dataHoraBR(x.criado_em)])));
-  sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `a lista de lembretes (${l.length} registros)`}}).then(() => {}, () => {});
+  if (!E.carregadoDesde) return aindaCarregando();
+  const l = lembretesFiltrados(), f = E.F.lembretes;
+  return exportarLista(nomeArquivo(`lembretes_${hojeISO()}`, [...filtrosDaTela('lembretes'), f.preset === '' && 'de hoje em diante'], 'xlsx'), [['Lembretes', colunasDe(LEM_CAMPOS, l, ['criado_por', 'atualizado_por']), l]], 'a lista de lembretes');
 }
 
 /* ============================== DOM FRANCISCO ============================== */
@@ -2496,7 +2627,7 @@ const dfPgto = p => DF_PGTO[dfPgtoCod(p)] || dfTexto(dfPgtoCod(p));
 const dfDig = (v, mascara) => { const d = String(v ?? ''); let i = 0; return d.length === (mascara.match(/0/g) || []).length ? mascara.replace(/0/g, () => d[i++]) : d; };
 const dfCpf = v => dfDig(v, '000.000.000-00'), dfCep = v => dfDig(v, '00000-000');
 /* Horário de Brasília, qualquer que seja o fuso do aparelho. */
-const _dfFmt = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+const _dfFmt = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
 const dfPartes = ts => { const o = {}; _dfFmt.formatToParts(new Date(ts)).forEach(x => { o[x.type] = x.value; }); return o; };
 const dfQuando = ts => { if (!ts) return ''; const o = dfPartes(ts); return `${o.day}/${o.month}/${o.year} às ${o.hour}:${o.minute}`; };
 const dfComplementos = i => [...(i.accompaniments || []), ...(i.observations || [])];
@@ -2663,45 +2794,34 @@ function dfAjuda() {
     <h3>Quem vê</h3><div>Só você. Os outros usuários do painel não veem esta tela nem os pedidos.</div>`, rodape: '<button class="btn" data-acao="fechar">Fechar e voltar</button>'});
 }
 
-/* Excel: abas Retiradas, Entregas e Itens. Texto entra sempre como texto, nunca como fórmula. */
-const dfDia = iso => iso ? new Date(`${iso}T00:00:00Z`) : null;
-const dfHora = ts => { if (!ts) return null; const o = dfPartes(ts); return new Date(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:00Z`); };   // hora de Brasília na célula
-const dfN = v => v == null || v === '' ? null : Number(v), dfListar = l => (l || []).map(c => (c.optionName || c.groupTitle || '') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ');
-const DF_XLS_PEDIDO = [['Nº do pedido', p => p.numero_pedido], ['Situação', dfSit], ['Agendado para', p => dfDia(p.data_agendada), 'dia'], ['Hora agendada', p => p.hora_agendada], ['Cliente', p => p.cliente_nome], ['Telefone', p => p.cliente_telefone],
-  ['E-mail', p => p.cliente_email], ['CPF do cliente', p => dfCpf(p.cliente_cpf)], ['Itens', dfItens], ['Subtotal', p => dfN(p.subtotal), 'valor'], ['Taxa de entrega', p => dfN(p.taxa_entrega), 'valor'], ['Total', p => dfN(p.total), 'valor'],
-  ['Forma de pagamento', dfForma], ['Situação do pagamento', dfPgto], ['Troco para', p => p.troco_para], ['Enviar maquininha', p => p.enviar_maquininha == null ? null : p.enviar_maquininha ? 'Sim' : 'Não'], ['CPF na nota', p => dfCpf(p.cpf_nota)],
-  ['Observação', p => p.observacao], ['Loja', p => dfTexto(p.loja)], ['Endereço de entrega', p => p.endereco_entrega], ['Endereço do cadastro', p => p.cliente_endereco], ['Bairro', p => p.cliente_bairro], ['CEP', p => dfCep(p.cliente_cep)],
-  ['Cliente cadastrado em', p => dfHora(p.cliente_cadastrado_em), 'hora'], ['Pedido feito em', p => dfHora(p.feito_em), 'hora'], ['Está na origem', p => p.presente_na_origem ? 'Sim' : DF_FORA], ['Saiu da origem em', p => dfHora(p.sumiu_em), 'hora'],
-  ['Código do pedido', p => p.id], ['Código do cliente', p => p.cliente_origem_id]];
-const DF_XLS_ITEM = [['Nº do pedido', x => x.p.numero_pedido], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => dfDia(x.p.data_agendada), 'dia'], ['Cliente', x => x.p.cliente_nome], ['Item', x => x.i.name], ['Quantidade', x => dfN(x.i.quantity), 'qtd'],
-  ['Preço unitário', x => dfN(x.i.price), 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments)], ['Observações do item', x => dfListar(x.i.observations)], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id]];
-const DF_XLS_FMT = {dia: 'dd/mm/yyyy', hora: 'dd/mm/yyyy hh:mm', valor: '"R$" #,##0.00', qtd: '#,##0.##'};
+/* Excel: abas Retiradas, Entregas e Itens. */
+const dfDia = iso => iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`) : null;
+const dfHora = ts => { if (!ts) return null; const o = dfPartes(ts); return new Date(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:${o.second}Z`); };   // hora de Brasília na célula
+const dfListar = l => (l || []).map(c => [...new Set([c.groupTitle, c.optionName])].filter(Boolean).join(': ') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ');
+const DF_XLS_PEDIDO = [['Nº do pedido', 'numero_pedido'], ['Situação', 'situacao', '', (_, p) => dfSit(p)], ['Agendado para', 'data_agendada', 'dia'], ['Hora agendada', 'hora_agendada'], ['Cliente', 'cliente_nome'], ['Telefone', 'cliente_telefone'],
+  ['E-mail', 'cliente_email'], ['CPF do cliente', 'cliente_cpf', '', v => dfCpf(v)], ['Itens', 'itens', '', (_, p) => dfItens(p)], ['Subtotal', 'subtotal', 'valor'], ['Taxa de entrega', 'taxa_entrega', 'valor'], ['Total', 'total', 'valor'],
+  ['Forma de pagamento', 'forma_pagamento', '', (_, p) => dfForma(p)], ['Situação do pagamento', 'situacao_pagamento', '', (_, p) => dfPgto(p)], ['Troco para', 'troco_para'], ['Enviar maquininha', 'enviar_maquininha'], ['CPF na nota', 'cpf_nota', '', v => dfCpf(v)],
+  ['Observação', 'observacao'], ['Loja', 'loja', '', v => dfTexto(v)], ['Endereço de entrega', 'endereco_entrega'], ['Endereço do cadastro', 'cliente_endereco'], ['Bairro', 'cliente_bairro'], ['CEP', 'cliente_cep', '', v => dfCep(v)],
+  ['Cliente cadastrado em', 'cliente_cadastrado_em', 'hora'], ['Pedido feito em', 'feito_em', 'hora'], ['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora'],
+  ['Código do pedido', 'id'], ['Código do cliente', 'cliente_origem_id'], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'], ['Registro como veio da origem', 'dados_origem', 'json']];
+const DF_XLS_ITEM = [['Nº do pedido', x => x.p.numero_pedido], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => x.p.data_agendada, 'dia'], ['Cliente', x => x.p.cliente_nome], ['Item', x => x.i.name], ['Quantidade', x => x.i.quantity, 'qtd'],
+  ['Preço unitário', x => x.i.price, 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments)], ['Observações do item', x => dfListar(x.i.observations)], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id],
+  ['Linha no pedido', x => x.n, 'qtd'], ['Código do item', x => x.i.id], ['Imagem', x => x.i.image]];
 function dfMontarExcel(ExcelJS, l) {
-  const wb = new ExcelJS.Workbook(); wb.creator = 'Painel DRI'; wb.created = new Date();
-  const aba = (nome, cols, linhas) => {
-    const ws = wb.addWorksheet(nome, {views: [{state: 'frozen', ySplit: 1}]});
-    ws.columns = cols.map(([header, , t]) => ({header, style: {numFmt: t ? DF_XLS_FMT[t] : '@', alignment: {vertical: 'top'}}}));
-    linhas.forEach(x => ws.addRow(cols.map(([, f]) => { const v = cgLimpo(f(x)); return v === '' || v === undefined ? null : typeof v === 'number' || v instanceof Date || v === null ? v : String(v); })));
-    cols.forEach(([h, , t], i) => {
-      const c = ws.getColumn(i + 1); let w = h.length + 4;
-      c.eachCell((cel, r) => { if (r > 1 && cel.value != null) w = Math.max(w, t === 'dia' ? 12 : t === 'hora' ? 17 : t === 'valor' ? 14 : String(cel.value).length + 2); });
-      c.width = Math.min(w, 60);
-      if (w > 60) c.eachCell((cel, r) => { if (r > 1) cel.alignment = {vertical: 'top', wrapText: true}; });
-    });
-    const cab = ws.getRow(1); cab.numFmt = '@'; cab.font = {bold: true}; cab.alignment = {vertical: 'middle'}; cab.height = 22;
-    ws.autoFilter = {from: {row: 1, column: 1}, to: {row: Math.max(1, linhas.length + 1), column: cols.length}};
-  };
-  aba('Retiradas', DF_XLS_PEDIDO, l.filter(p => p.tipo === 'retirada')); aba('Entregas', DF_XLS_PEDIDO, l.filter(p => p.tipo === 'entrega'));
-  aba('Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map(i => ({p, i}))));
+  const wb = novaPlanilha(ExcelJS), cols = colunasDe(DF_XLS_PEDIDO, l, ['tipo', 'execucao_id']);   // o tipo é a própria aba
+  xlsAba(wb, 'Retiradas', cols, l.filter(p => p.tipo === 'retirada')); xlsAba(wb, 'Entregas', cols, l.filter(p => p.tipo === 'entrega'));
+  xlsAba(wb, 'Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map((i, n) => ({p, i, n: n + 1}))));
   return wb;
 }
 async function dfExcel() {
-  const l = dfFiltrados(), b = $('#df-baixar'); if (!l.length || !ehAdriana()) return;
+  const l = dfFiltrados(), filtros = dfEtiquetas().map(x => x[1]), b = $('#df-baixar'); if (!l.length || !ehAdriana()) return;
   b.disabled = true; toast('Gerando a planilha…');
   try {
-    const buf = await dfMontarExcel(await carregarExcelJS(), l).xlsx.writeBuffer(), o = dfPartes(Date.now()), a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    a.download = `Dom Francisco ${o.year}-${o.month}-${o.day} ${o.hour}h${o.minute}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    // o que a tela não usa só é lido aqui, na hora de gerar
+    const [ExcelJS, resto] = await Promise.all([carregarExcelJS(), lerEmBlocos('dom_francisco_pedidos', {colunas: 'id,primeira_leitura_em,atualizado_em,dados_origem'})]);
+    if (!ehAdriana()) return;
+    const porId = new Map(resto.map(x => [x.id, x])), o = dfPartes(Date.now());
+    await baixarPlanilha(nomeArquivo(`Dom Francisco ${o.year}-${o.month}-${o.day} ${o.hour}h${o.minute}`, filtros, 'xlsx'), dfMontarExcel(ExcelJS, l.map(p => ({...p, ...porId.get(p.id)}))));
     toast(`Planilha gerada com ${num(l.length)} pedido${l.length === 1 ? '' : 's'}.`);
     // sem registrar_evento: o registro de atividades aparece para os outros administradores
   } catch (e) { toast(`Não foi possível gerar a planilha: ${msgErro(e)}`, 'erro'); } finally { b.disabled = false; }
@@ -2736,7 +2856,7 @@ function prepBt(a) {
 }
 async function carregarBodytech() {
   const [l, ex] = await Promise.all([
-    q(sb.from('bt_academias_v').select('*').limit(3000)),
+    lerEmBlocos('bt_academias_v', {nome: 'academias'}),
     q(sb.from('bt_execucoes').select('*').order('id', {ascending: false}).limit(1)),
   ]);
   E.bt = l.map(prepBt).sort((x, y) => (x.cidade || '~').localeCompare(y.cidade || '~', 'pt') || x.nome.localeCompare(y.nome, 'pt'));
@@ -2878,7 +2998,7 @@ TELAS.bodytech = {
       <div class="topo"><div><h1>Bodytech</h1><div class="sub" id="bt-sub"></div></div>
         <div class="acoes"><button class="btn ${E.btPos ? 'prim' : ''}" data-acao="bt-perto" id="bt-perto" title="Ordenar pela distância de onde você está">${ic('alvo')}<span class="rotulo-longo">${E.btPos ? 'Mais perto de mim' : 'Perto de mim'}</span></button>
           ${lnk(igLink(igGeral()), 'insta', `<span class="rotulo-longo">@${esc(igGeral())}</span>`, 'btn bt-ig-geral', 'Instagram oficial da Bodytech')}
-          <button class="btn icone" data-acao="bt-exportar" title="Exportar a lista para Excel (CSV)" aria-label="Exportar">${ic('baixar')}</button><button class="btn icone" data-acao="recarregar" title="Atualizar" aria-label="Atualizar">${ic('atualizar')}</button></div></div>
+          <button class="btn icone" data-acao="bt-exportar" title="Baixar a lista em Excel" aria-label="Exportar">${ic('baixar')}</button><button class="btn icone" data-acao="recarregar" title="Atualizar" aria-label="Atualizar">${ic('atualizar')}</button></div></div>
       <div class="bt-tela" style="display:contents"><div class="kpis" id="bt-kpis"></div></div>
       <div class="filtros" data-filtro="bodytech">
         <label class="busca campo bt-busca"><span class="sr">Buscar academia</span>${ic('busca')}<input class="ent" data-f="busca" id="bt-q" placeholder="Digite nome, bairro, cidade, rua ou CEP — ex.: ipanema, barra rj, 04107" value="${esc(f.busca)}" autocomplete="off" enterkeyhint="search"></label>
@@ -2986,12 +3106,19 @@ function pertoDeMim() {
     e => { if (b) { b.disabled = false; b.querySelector('.rotulo-longo').textContent = 'Perto de mim'; } toast(e.code === 1 ? 'Permita o acesso à localização no navegador (ícone ao lado do endereço) e tente de novo.' : 'Não consegui obter sua localização agora.', 'erro'); },
     {enableHighAccuracy: false, timeout: 15000, maximumAge: 300000});
 }
+const BT_CAMPOS = [['Nome', 'nome'], ['Situação', 'situacao'], ['Endereço completo', 'endereco_completo'], ['Logradouro', 'logradouro'], ['Número/complemento', 'numero_original'], ['Bairro', 'bairro'], ['Cidade', 'cidade'], ['UF', 'uf'], ['CEP', 'cep_formatado'],
+  ['Telefone', 'telefone_formatado'], ['WhatsApp', 'whatsapp_formatado'], ['Instagram da unidade', 'instagram', '', v => v ? '@' + v : ''], ['Horário', 'horario_texto'], ['Baby & Kids', 'tem_baby_kids'], ['Google Maps', '', '', (_, a) => linkMaps(a)], ['Waze', '', '', (_, a) => linkWaze(a)],
+  ['Página no site', 'url_site'], ['Latitude', 'latitude', 'coord'], ['Longitude', 'longitude', 'coord'], ['Observações', 'alertas'],
+  ['Nome oficial', 'nome_oficial'], ['Nome no cadastro do site', 'nome_cadastro'], ['Sigla', 'sigla'], ['CNPJ', 'cnpj', '', v => fmtCnpj(v)], ['Estado', 'estado'], ['Número', 'numero'], ['Complemento', 'complemento'], ['Pré-venda', 'pre_venda'], ['Rota', '', '', (_, a) => linkRota(a)],
+  ['Google Maps publicado no site', 'url_google_maps'], ['Rota publicada no site', 'url_google_rota'], ['Waze publicado no site', 'url_waze'], ['Instagram cadastrado por', 'instagram_por_nome'], ['Instagram cadastrado em', 'instagram_em', 'hora'],
+  ['Primeira coleta em', 'primeira_coleta_em', 'hora'], ['Última coleta em', 'ultima_coleta_em', 'hora'], ['Alterada em', 'alterada_em', 'hora'], ['Encerrada em', 'encerrada_em', 'hora'], ['Nome no endereço do site', 'slug'], ['Código da academia', 'id']];
 function exportarBodytech() {
-  const l = bodytechFiltradas().map(x => x.a);
-  baixarArquivo(`bodytech_${hojeISO()}.csv`, csv(['Nome', 'Situação', 'Endereço completo', 'Logradouro', 'Número/complemento', 'Bairro', 'Cidade', 'UF', 'CEP', 'Telefone', 'WhatsApp', 'Instagram da unidade', 'Horário', 'Baby & Kids', 'Google Maps', 'Waze', 'Página no site', 'Latitude', 'Longitude', 'Observações'],
-    l.map(a => [a.nome, a.situacao, a.endereco_completo, a.logradouro, a.numero_original, a.bairro, a.cidade, a.uf, a.cep_formatado, a.telefone_formatado, a.whatsapp_formatado, a.instagram ? '@' + a.instagram : '', a.horario_texto, a.tem_baby_kids ? 'Sim' : 'Não', linkMaps(a), linkWaze(a), a.url_site,
-      a.latitude != null ? String(a.latitude).replace('.', ',') : '', a.longitude != null ? String(a.longitude).replace('.', ',') : '', (a.alertas || []).join(' | ')])));
-  sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `a lista de academias Bodytech (${l.length} registros)`}}).then(() => {}, () => {});
+  if (!E.bt) return aindaCarregando();
+  const r = bodytechFiltradas(), l = r.map(x => x.a), dist = new Map(r.map(x => [x.a, x.d]));
+  const cols = colunasDe(BT_CAMPOS, l, ['cep', 'telefone', 'whatsapp', 'horarios', 'cidade_id', 'bairro_id', 'busca']);   // os 3 primeiros já saem formatados; os horários têm aba própria
+  if (E.btPos) cols.push(['Distância (km)', a => dist.get(a), 'qtd']);
+  return exportarLista(nomeArquivo(`bodytech_${hojeISO()}`, filtrosDaTela('bodytech'), 'xlsx'), [['Academias', cols, l],
+    ['Horários', [['Academia', x => x.a.nome], ['Dia', x => BT_DIA[x.h.dia]], ['Abre', x => x.h.abre], ['Fecha', x => x.h.fecha], ['Código da academia', x => x.a.id]], l.flatMap(a => (a.horarios || []).map(h => ({a, h})))]], 'a lista de academias Bodytech');
 }
 function editarInstagramBt(id) {
   const a = E.bt.find(x => x.id == id); if (!a || !ehAdmin()) return;
@@ -3024,7 +3151,7 @@ const BT_ACOES = {
 const PT_GRUPO = {1: {r: 'Gostei', c: 'ok', i: 'joia'}, 2: {r: 'Contratado', c: 'marca', i: 'check'}, 3: {r: '', c: '', i: ''}, 4: {r: 'Não gostei', c: 'erro', i: 'naojoia'}};
 const PT_MOSTRAR = [['', 'Todos'], ['pers', 'Só personal trainers'], ['1', 'Gostei'], ['contratados', 'Já contratados'], ['3', 'Ainda não avaliados'], ['4', 'Não gostei'], ['tel', 'Com telefone'], ['multi', 'Em mais de uma academia']];
 const ptNome = p => p.nome || p.username;
-const ptFone = n => n ? `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}` : '';
+const ptFone = n => !/^\d{10,11}$/.test(n || '') ? n || '' : `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}`;
 const ptAcadRot = a => `${a.nome}${a.uf ? ' · ' + a.uf : ''}`;
 function prepPt(p) {
   p._ord = normal(ptNome(p)).replace(/^[^a-z0-9]+/, '');
@@ -3101,7 +3228,7 @@ TELAS.personais = {
       <div class="topo"><div><h1>Personais</h1><div class="sub" id="pt-sub"></div></div>
         <div class="acoes"><button class="btn prim" data-acao="pt-importar">${ic('subir')}<span class="rotulo-longo">Importar listas (CSV)</span></button>
           <button class="btn" data-acao="pt-novo">${ic('mais')}<span class="rotulo-longo">Profissional</span></button>
-          <button class="btn icone" data-acao="pt-exportar" title="Exportar a lista (CSV)" aria-label="Exportar">${ic('baixar')}</button>
+          <button class="btn icone" data-acao="pt-exportar" title="Baixar a lista em Excel" aria-label="Exportar">${ic('baixar')}</button>
           <button class="btn icone" data-acao="recarregar" title="Atualizar" aria-label="Atualizar">${ic('atualizar')}</button></div></div>
       <div class="pt-resumo" id="pt-resumo"></div>
       <div class="filtros" data-filtro="personais">
@@ -3285,12 +3412,15 @@ async function importarPersonaisOk() {
   b.textContent = 'Importado'; await carregarPersonais(); if (E.aba === 'personais') TELAS.personais.montar(); conteudoAtual();
   toast('Listas importadas.');
 }
+const PT_CAMPOS = [['Instagram', 'username', '', v => '@' + v], ['Link', 'url_instagram'], ['Nome', 'nome'], ['Telefone', 'telefone', '', v => ptFone(v)], ['Avaliação', 'avaliacao', '', v => v === 'gostou' ? 'Gostei' : v === 'nao_gostou' ? 'Não gostei' : ''], ['Contratado', 'contratado'],
+  ['Academias', 'academias', '', l => (l || []).map(a => 'Bodytech ' + a.nome).join(' | ')], ['Cidades', '', '', (_, p) => [...new Set((p.academias || []).map(a => [a.cidade, a.uf].filter(Boolean).join('-')))].filter(Boolean).join(' | ')], ['Palavras', 'termos', '', l => (l || []).join(', ')], ['Observação', 'observacao'],
+  ['Personal trainer', '_pers'], ['Quantidade de academias', 'n_academias', 'qtd'], ['Origem do cadastro', 'origem'], ['Última lista em', 'ultima_extracao', 'hora'], ['Criado por', 'criado_por_nome'], ['Criado em', 'criado_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'], ['Código do profissional', 'id']];
 function exportarPersonais() {
+  if (!E.pt) return aindaCarregando();
   const l = personaisFiltrados();
-  baixarArquivo(`personais_${hojeISO()}.csv`, csv(['Instagram', 'Link', 'Nome', 'Telefone', 'Avaliação', 'Contratado', 'Academias', 'Cidades', 'Palavras', 'Observação'],
-    l.map(p => ['@' + p.username, p.url_instagram, p.nome, ptFone(p.telefone), p.avaliacao === 'gostou' ? 'Gostei' : p.avaliacao === 'nao_gostou' ? 'Não gostei' : '', p.contratado ? 'Sim' : 'Não',
-      (p.academias || []).map(a => 'Bodytech ' + a.nome).join(' | '), [...new Set((p.academias || []).map(a => `${a.cidade || ''}-${a.uf || ''}`))].join(' | '), (p.termos || []).join(', '), p.observacao])));
-  sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `a lista de personais (${l.length} registros)`}}).then(() => {}, () => {});
+  return exportarLista(nomeArquivo(`personais_${hojeISO()}`, filtrosDaTela('personais'), 'xlsx'), [['Personais', colunasDe(PT_CAMPOS, l, ['grupo']), l],
+    ['Academias', [['Instagram', x => '@' + x.p.username], ['Nome', x => x.p.nome], ['Academia', x => x.a.nome], ['Bairro', x => x.a.bairro], ['Cidade', x => x.a.cidade], ['UF', x => x.a.uf], ['Instagram da academia', x => x.a.instagram && '@' + x.a.instagram], ['Palavra encontrada', x => x.a.termo],
+      ['Lista extraída em', x => x.a.data_extracao, 'hora'], ['Código do profissional', x => x.p.id], ['Código da academia', x => x.a.id]], l.flatMap(p => (p.academias || []).map(a => ({p, a})))]], 'a lista de personais');
 }
 /* personais de uma academia, dentro da ficha da Bodytech */
 function personaisDaAcademia(id) {
@@ -3327,16 +3457,19 @@ TELAS.admin = {
 const SUB = {};
 /* ---- Atividades ---- */
 const CATEGORIAS = ['Acesso', 'Lembretes', 'Viagens SISPAD', 'Usuários', 'Configurações', 'Avisos WhatsApp', 'Dados'];
-async function buscarLog(mais) {
-  const f = E.F.log, TAM = 200;
-  if (!mais) { E.logPag = 0; E.log = []; E.pag.log = 0; }
-  let c = sb.from('log_atividades').select('*').order('id', {ascending: false}).range(E.logPag * TAM, E.logPag * TAM + TAM - 1);
+function filtroLog(c) {      // o mesmo filtro para a tela e para o arquivo
+  const f = E.F.log;
   if (f.de) c = c.gte('em', deISO(f.de).toISOString());
   if (f.ate) { const d = deISO(f.ate); d.setDate(d.getDate() + 1); c = c.lt('em', d.toISOString()); }
   if (f.usuario) c = c.eq('usuario_id', f.usuario);
   if (f.categoria) c = c.eq('categoria', f.categoria);
   if (f.busca) c = c.ilike('descricao', `%${f.busca.replace(/[%_]/g, '')}%`);
-  const r = await q(c); E.log = E.log.concat(r); E.logFim = r.length < TAM; E.logPag++;
+  return c.order('id', {ascending: false});
+}
+async function buscarLog(mais) {
+  const TAM = 200;
+  if (!mais) { E.logPag = 0; E.log = []; E.pag.log = 0; }
+  const r = await q(filtroLog(sb.from('log_atividades').select('*')).range(E.logPag * TAM, E.logPag * TAM + TAM - 1)); E.log = E.log.concat(r); E.logFim = r.length < TAM; E.logPag++;
 }
 const filtrosLog = () => `${campoPeriodo('log', OPC.log)}
   <label class="campo"><span>Quem</span><select class="ent" data-f="usuario"><option value="">Todos</option>${E.usuarios.map(u => `<option value="${u.id}" ${E.F.log.usuario === u.id ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></label>
@@ -3346,7 +3479,7 @@ SUB.atividades = {
     if (!E.usuarios.length) await carregarUsuarios();
     if (!E.F.log.de && E.F.log.preset) [E.F.log.de, E.F.log.ate] = intervaloPreset(E.F.log.preset);
     await buscarLog();
-    $('#adm-acoes').innerHTML = `<button class="btn icone" data-acao="exportar-log" title="Exportar (CSV)" aria-label="Exportar">${ic('baixar')}</button>`;
+    $('#adm-acoes').innerHTML = `<button class="btn icone" data-acao="exportar-log" title="Baixar em Excel todas as atividades do filtro" aria-label="Exportar">${ic('baixar')}</button>`;
     $('#adm-corpo').innerHTML = `<div class="filtros" data-filtro="log">
         <label class="busca campo"><span class="sr">Buscar</span>${ic('busca')}<input class="ent" data-f="busca" placeholder="Buscar no texto (ex.: nome do lembrete, SOL. 3799)" value="${esc(E.F.log.busca)}"></label>
         <span class="f-extra" style="display:contents">${filtrosLog()}</span>
@@ -3376,9 +3509,14 @@ function verAtividade(id) {
     rodape: `${a.tabela && a.registro_id && a.tabela !== 'sispad_execucoes' ? `<button class="btn esq" data-acao="historico" data-t="${a.tabela}" data-id="${esc(a.registro_id)}" data-titulo="${esc(a.registro_rotulo || '')}">${ic('relogio')}Todas as versões</button>` : ''}
       ${a.versao_id && a.acao !== 'criou' ? `<button class="btn" data-acao="restaurar" data-v="${a.versao_id}" data-e="antes">${ic('desfazer')}${a.acao === 'excluiu' ? 'Recuperar' : 'Desfazer'}</button>` : ''}<button class="btn prim" data-acao="fechar">Fechar</button>`});
 }
-function exportarLog() {
-  baixarArquivo(`atividades_${hojeISO()}.csv`, csv(['Data e hora', 'Quem', 'Assunto', 'Ação', 'Descrição', 'Dispositivo', 'IP'], E.log.map(a => [dataHoraBR(a.em), a.usuario_nome, a.categoria, a.acao, a.descricao, dispositivo(a.agente), a.ip])));
-  sb.rpc('registrar_evento', {p_acao: 'exportou', p_detalhes: {o_que: `o registro de atividades (${E.log.length} linhas)`}}).then(() => {}, () => {});
+const LOG_CAMPOS = [['Data e hora', 'em', 'hora'], ['Quem', 'usuario_nome'], ['Assunto', 'categoria'], ['Ação', 'acao'], ['Descrição', 'descricao'], ['Dispositivo', '', '', (_, a) => dispositivo(a.agente)], ['IP', 'ip'],
+  ['Mudanças', '', '', (_, a) => ((a.detalhes || {}).mudancas || []).map(m => `${m.rotulo || m.campo}: ${textoValor(m.de) || '(vazio)'} → ${textoValor(m.para) || '(vazio)'}`).join('\n')], ['Registro', 'registro_rotulo'], ['Tabela', 'tabela'], ['Código do registro', 'registro_id'],
+  ['Código da versão', 'versao_id'], ['Navegador e sistema', 'agente'], ['Detalhes como estão no banco', 'detalhes', 'json'], ['Código da atividade', 'id']];
+/* A tela carrega as atividades aos poucos; o arquivo lê todas as do filtro. */
+async function exportarLog() {
+  const nome = nomeArquivo(`atividades_${hojeISO()}`, filtrosDaTela('log'), 'xlsx');
+  try { const l = await lerEmBlocos('log_atividades', {nome: 'atividades', filtro: filtroLog}); await exportarLista(nome, [['Atividades', colunasDe(LOG_CAMPOS, l, ['usuario_id']), l]], 'o registro de atividades'); }
+  catch (e) { toast(msgErro(e), 'erro'); }
 }
 /* ---- Usuários ---- */
 const ROT_PERFIL = {admin: 'Administrador', usuario: 'Usuário', robo: 'Robô (extração SISPAD)'};
