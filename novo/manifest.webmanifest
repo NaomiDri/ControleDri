@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Painel DRI",
+  "short_name": "Painel DRI",
+  "description": "Painel DRI",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E8EEF6",
+  "theme_color": "#E8EEF6",
+  "icons": [
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/icone-adaptavel-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icones/icone-adaptavel-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
