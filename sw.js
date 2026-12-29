@@ -1,7 +1,7 @@
 /* sw.js: guarda no aparelho só a casca pública do painel (página, bibliotecas, fonte e ícones).
    Nunca guarda resposta do banco, conta ou senha: pedido a outro endereço nem passa por aqui.
    VERSAO, ARQUIVOS e SOB_DEMANDA vêm de ferramentas/versao_pwa.py. Rode o script antes de publicar. */
-const VERSAO = '61967d840662';
+const VERSAO = '7ce220a4f308';
 const CASCA = 'painel-dri-' + VERSAO;
 const ARQUIVOS = ['./', 'manifest.webmanifest', 'vendor/supabase-2.49.4.js', 'vendor/exceljs-4.4.0.min.js', 'vendor/inter-latin-4.woff2', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-180.png'];
 const SOB_DEMANDA = ['vendor/leaflet-1.9.4.js', 'vendor/leaflet-1.9.4.css', 'vendor/mapa-df/regioes.json', 'vendor/mapa-df/ceps.json'];   // mapa do Dom Francisco: guardado só quando a janela abre pela 1ª vez

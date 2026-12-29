@@ -89,6 +89,9 @@ a{color:var(--ac)} svg:where(:not(.leaflet-zoom-animated)){width:1.2em;height:1.
 .cab>div:first-child{min-width:0} .cab h1{font-size:1.5em;font-weight:700;letter-spacing:-.022em}
 .sub{font-size:var(--pq);color:var(--mt)} .cab .sub{white-space:nowrap;overflow:hidden} .cab .sub i{font-style:normal}
 .cab-bts{display:flex;gap:8px;flex:none}
+.cab-dica{flex:none;max-width:15em;margin-left:auto;font-size:var(--pq);line-height:1.25;color:var(--mt);text-align:right} .cab-dica:empty{display:none}
+@media (min-width:768px) and (max-width:819.98px){.cab-dica{max-width:8.5em}}
+@media (min-width:700px) and (max-width:767.98px) and (min-height:600px){#app[data-tela=domfrancisco] .cab{flex-wrap:wrap;height:auto;min-height:var(--cab-h);row-gap:4px} #app[data-tela=domfrancisco] .cab>div:first-child{flex:1 1 0} .cab-dica{order:3;flex:1 0 100%;max-width:none}}
 .btn{min-height:var(--tq);padding:0 calc(var(--fz)*.9);border-radius:999px;font-weight:600;flex:none;white-space:nowrap;border:1px solid var(--ln);background:var(--s2);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:.45em;text-decoration:none;transition:transform var(--rapido) ease-out}
 .btn.prim{border:0;background:var(--btg);color:var(--bx);box-shadow:inset 0 1px 0 var(--btl),var(--sp)}
 .btn:active,.nav-bt:active,.tile:active{transform:scale(.96)} .btn:disabled{opacity:.45}
@@ -256,7 +259,7 @@ a{color:var(--ac)} svg:where(:not(.leaflet-zoom-animated)){width:1.2em;height:1.
   .com-seg .ph{display:none} .logo{height:auto;min-height:28px;margin-bottom:0} .trilho{gap:2px;padding:6px;overflow:hidden} .nav-bt{min-height:40px} #camada{padding:10px} #toasts{bottom:12px} .j-cab{padding:8px 12px} .j-rod{padding:8px 12px} .j-rod .btn{min-height:40px}
 }
 .mais2{display:none}
-@media (max-width:699.98px){#app[data-tela=domfrancisco] .cab .sub{display:block;line-height:1.2} .faixa .fx{height:28px} .faixa{min-height:28px} .fx.on .fx-x{width:28px} .fx-l{flex-wrap:nowrap;overflow:hidden} .ac-c{padding:0 10px 6px}
+@media (max-width:699.98px){#app[data-tela=domfrancisco] .cab{flex-wrap:wrap;height:auto;min-height:var(--cab-h);row-gap:4px} .cab-dica{order:3;flex:1 0 100%;max-width:none;text-align:right;line-height:1.2} #app[data-tela=domfrancisco] .cab>div:first-child{flex:1 1 0} #app[data-tela=domfrancisco] .cab .sub{display:block;line-height:1.2} .faixa .fx{height:28px} .faixa{min-height:28px} .fx.on .fx-x{width:28px} .fx-l{flex-wrap:nowrap;overflow:hidden} .ac-c{padding:0 10px 6px}
   .cheia>.j-corpo{padding:6px!important} .mp-m{grid-template-columns:minmax(0,1fr)} .mp-l{display:none} .mp-m.lista .mp-l{display:flex} .mp-m.lista .mp-q{display:none} .mp-op{gap:4px} .mp-op .graos{flex:1 0 100%} .mp-op .graos button{min-height:28px} .mp-op .btn{flex:1;padding:0 4px;min-height:32px;min-width:0} .mp-lg{padding:3px 6px;line-height:1.15}}
 @media (min-width:700px) and (max-width:1099.98px) and (min-height:600px){#app[data-tela=domfrancisco] .ln.s2.s4 .ls{-webkit-line-clamp:4}}
 @media (max-width:389.98px){#app[data-tela=domfrancisco] .cab .sub{white-space:normal;display:flex;align-items:center} #app[data-tela=domfrancisco] .cab .sub i{width:min-content} #app[data-tela=domfrancisco] .cab .sub .op-t{display:none}}
@@ -309,7 +312,7 @@ a{color:var(--ac)} svg:where(:not(.leaflet-zoom-animated)){width:1.2em;height:1.
 <div id="app" class="oculto">
   <nav class="trilho" id="nav" aria-label="Telas do painel"></nav>
   <main class="principal" id="principal">
-    <header class="cab"><div><h1 class="corta" id="t-titulo"></h1><div class="sub" id="t-sub"></div></div><div class="cab-bts" id="t-acoes"></div></header>
+    <header class="cab"><div><h1 class="corta" id="t-titulo"></h1><div class="sub" id="t-sub"></div></div><div class="cab-dica" id="t-dica"></div><div class="cab-bts" id="t-acoes"></div></header>
     <section class="kpis" id="kpis" aria-label="Resumo"></section>
     <div class="filt" id="filt"><input class="busca vidro" type="search" id="busca" aria-label="Buscar nesta tela" autocomplete="off" enterkeyhint="search"><div class="chips-f" id="chips"></div><button type="button" class="btn limpar oculto" id="limpar" data-acao="limpar">Limpar</button><span class="cont" id="cont" aria-live="polite"></span></div>
     <div class="faixa oculto" id="faixa"></div>
@@ -582,6 +585,7 @@ function desenhar(anim = '') {
   const defs = T.filtros().filter(x => !x.se || x.se());
   // cabeçalho
   $('#t-titulo').textContent = cel && T.curto ? T.curto : T.nome; $('#t-sub').innerHTML = partes(T.sub()) + (T.subAjuda || ''); $('#t-titulo').classList.toggle('sr', !!T.faixa && innerWidth < 390);   // em tela estreita o nome já está no menu; o lugar fica para a hora da atualização
+  $('#t-dica').textContent = T.dica || '';
   const p = T.principal, soCel = `<button type="button" class="redondo vidro so-360" data-acao="tema" aria-label="Trocar o tema">${ic('lua')}</button><button type="button" class="redondo vidro" data-acao="minha-conta" aria-label="Minha conta: tema, senha e sair">${ic('pessoa')}</button>`;
   $('#t-acoes').innerHTML = `${cel ? soCel : ''}<button type="button" class="${cel ? 'redondo vidro' : 'btn chip-f'}" data-acao="mais" aria-label="Mais ações">${cel ? ic('pontos') : 'Mais ações'}</button><button type="button" class="btn prim" data-acao="${p.acao}">${cel ? p.curto : p.rot}</button>`;
   // resumo
@@ -2407,6 +2411,7 @@ function linhaPedido(p) {
 }
 TELAS.domfrancisco = {
   id: 'domfrancisco', nome: 'Dom Francisco', curto: 'Pedidos', i: 'sacola', adriana: true, faixa: true, busca: 'pedido, cliente, telefone ou item', principal: {rot: 'Baixar Excel', curto: 'Excel', acao: 'df-excel'},
+  dica: 'Planilha de 1 dia: use o filtro "Agendado para"',
   sub: () => { const u = DF.ultima && DF.ultima.finalizado_em; return [DF.pedidos ? u ? cel1() ? `Atualizado <span style="white-space:nowrap">${dfQuando(u).replace(/\/\d{4} às/, '')}</span>` : `Atualizado em ${dfQuando(u)}` : 'Ainda não houve atualização' : 'Retiradas e entregas', dadoAntigo('domfrancisco'), 'automático, de 15 em 15 minutos', 'só você vê esta tela']; },
   subAjuda: dfAj('atualizado', 'última atualização'),
   segs: cel => { const an = DF.visao === 'analise', n = E.painel.domfrancisco || 0; return cel ? [['Análise', an, {v: 'analise'}], ['Retiradas', !an && !n, {v: 'pedidos', n: 0}], ['Entregas', !an && n > 0, {v: 'pedidos', n: 1}]] : [['Análise', an, {v: 'analise'}], ['Pedidos', !an, {v: 'pedidos', n: 0}]]; },
@@ -2579,7 +2584,7 @@ function dfAjuda() {
     <h3>Quem vê</h3><div>Só você. Os outros usuários do painel não veem esta tela nem os pedidos.</div>`});
 }
 
-/* Excel: abas Retiradas, Entregas e Itens (pedidos do filtro); Clientes, Cardápio e Configurações (tudo o que foi lido). */
+/* Excel: abas da cozinha, Itens, Retiradas e Entregas (pedidos do filtro); Clientes, Cardápio e Configurações (tudo o que foi lido); Análise. */
 const dfDia = iso => iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`) : null;
 const dfHora = ts => { if (!ts) return null; const o = dfPartes(ts); return new Date(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:${o.second}Z`); };   // hora de Brasília na célula
 const dfListar = l => (l || []).map(c => [...new Set([c.groupTitle, c.optionName])].filter(Boolean).join(': ') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ');
@@ -2594,7 +2599,7 @@ const DF_XLS_PEDIDO = [...DF_NUMEROS, ['Situação', 'situacao', '', (_, p) => d
   ['Observação', 'observacao', '', null, dfMotivo('sem observação')], ['Loja', 'loja', '', v => dfTexto(v), dfSemLoja], ['Endereço de entrega', 'endereco_entrega', '', null, dfSemEndereco], ['Endereço do cadastro', 'cliente_endereco', '', null, DF_SEM_CLIENTE], ['Bairro', 'cliente_bairro', '', null, DF_SEM_CLIENTE], ['CEP', 'cliente_cep', '', v => dfCep(v), DF_SEM_CLIENTE],
   ['Cliente cadastrado em', 'cliente_cadastrado_em', 'hora', null, DF_SEM], ['Pedido feito em', 'feito_em', 'hora'], ['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora', null, dfMotivo('está na origem')],
   ['Código do pedido', 'id'], ['Código do cliente', 'cliente_origem_id', '', null, DF_SEM], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'], ['Registro como veio da origem', 'dados_origem', 'json'], ['Execução do leitor', 'execucao_id']];
-const DF_XLS_ITEM = [['Pedido', x => x.p.numero_painel, 'qtd', DF_NUMEROS[0][4]], ['Nº na loja', x => x.p.numero_pedido, '', DF_NUMEROS[1][4]], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => x.p.data_agendada, 'dia', dfMotivo('sem data na origem')], ['Cliente', x => x.p.cliente_nome, '', DF_SEM_CLIENTE], ['Item', x => x.i.name], ['Categoria no cardápio', x => dfCategoria(x.i)], ['Quantidade', x => x.i.quantity, 'qtd'],
+const DF_XLS_ITEM = [['Pedido', x => x.p.numero_painel, 'qtd', DF_NUMEROS[0][4]], ['Nº na loja', x => x.p.numero_pedido, '', DF_NUMEROS[1][4]], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => x.p.data_agendada, 'dia', dfMotivo('sem data na origem')], ['Hora agendada', x => x.p.hora_agendada, '', dfMotivo('sem hora na origem')], ['Cliente', x => x.p.cliente_nome, '', DF_SEM_CLIENTE], ['Item', x => x.i.name], ['Categoria no cardápio', x => dfCategoria(x.i)], ['Setor da cozinha', x => x.s.setores.filter(Boolean).map(x.nomeSetor).join(', '), '', x => x.s.motivo], ['Quantidade', x => x.i.quantity, 'qtd'],
   ['Preço unitário', x => x.i.price, 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments), '', dfMotivo('sem acompanhamento')], ['Observações do item', x => dfListar(x.i.observations), '', dfMotivo('sem observação')], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id],
   ['Linha no pedido', x => x.n, 'qtd'], ['Código do item', x => x.i.id], ['Imagem', x => x.i.image, '', dfMotivo('sem imagem')]];
 const DF_XLS_CONTROLE = [['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora', null, dfMotivo('está na origem')], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora']];
@@ -2619,6 +2624,8 @@ function dfConfiguracoes(l) {
   const folhas = (v, c) => v && typeof v === 'object' && Object.keys(v).length ? Object.entries(v).flatMap(([k, x]) => folhas(x, Array.isArray(v) ? `${c}[${Number(k) + 1}]` : c ? `${c}.${k}` : k)) : [[c, v && typeof v === 'object' ? 'vazio' : v]];
   return l.flatMap(x => folhas(x.valores_visiveis, '').map(([_chave, _valor]) => ({...x, _chave, _valor})));
 }
+/* Filtros ligados e última atualização: 2 linhas iguais no alto da Análise e das abas da cozinha */
+const dfAltoComum = () => { const f = dfEtiquetas(); return [`Filtros ligados: ${f.length ? f.join('; ') : 'nenhum'}`, `Última atualização com sucesso: ${DF.ultima ? dfQuando(DF.ultima.finalizado_em) : 'ainda não houve'}`]; };
 /* Aba Análise: os mesmos números da tela (dfAnalise e dfPorLugar), com os filtros ligados no alto. Quantidade, valor e parte são números. */
 function dfAbaAnalise(wb, l) {
   const a = dfAnalise(l), g = dfPorLugar(l), na = 'não se aplica', ls = [], ate = a.de <= a.ate, B = `Pedidos feitos no período, sem os cancelados`;
@@ -2634,17 +2641,100 @@ function dfAbaAnalise(wb, l) {
   if (ate) for (const k of ['ano', 'mes', 'semana', 'dia']) a.serie(k).forEach(x => p(`Pedidos por ${DF_GRAOS[k]}`, x.rot, x.n, 'pedidos', a.n, 'Na ordem do calendário'));
   const ws = wb.addWorksheet('Análise', {views: [{state: 'frozen', ySplit: 6}]}), cab = ['Assunto', 'Item', 'Número', 'Unidade', 'Parte do total', 'Como é calculado'];
   ws.columns = [30, 44, 16, 17, 15, 70].map(width => ({width, style: {alignment: {vertical: 'top', wrapText: true}}}));
-  const filtros = dfEtiquetas(), topo = ['Dom Francisco: análise dos pedidos', `Período: pedidos feitos de ${dataBR(a.de)} a ${dataBR(a.ate)}`, `Filtros ligados: ${filtros.length ? filtros.join('; ') : 'nenhum'}`, `Última atualização com sucesso: ${DF.ultima ? dfQuando(DF.ultima.finalizado_em) : 'ainda não houve'}`, 'Os cancelados ficam fora de todos os números, menos das 2 linhas que dizem "cancelados".'];
+  const topo = ['Dom Francisco: análise dos pedidos', `Período: pedidos feitos de ${dataBR(a.de)} a ${dataBR(a.ate)}`, ...dfAltoComum(), 'Os cancelados ficam fora de todos os números, menos das 2 linhas que dizem "cancelados".'];
   topo.forEach((x, i) => { const r = ws.addRow([cgLimpo(x)]); ws.mergeCells(i + 1, 1, i + 1, 6); r.getCell(1).numFmt = '@'; if (!i) r.font = {bold: true, size: 14}; });
   const c = ws.addRow(cab); c.font = {bold: true}; c.height = 22; c.alignment = {vertical: 'middle'};
   ls.forEach(x => { const r = ws.addRow(x.map(v => typeof v === 'string' ? cgLimpo(v) : v)); [1, 2, 4, 6].forEach(k => { r.getCell(k).numFmt = '@'; }); r.getCell(3).numFmt = x[3] === 'reais' ? XLS_FMT.valor : x[3] === 'pedidos por dia' ? '#,##0.00' : '#,##0.##'; if (Number.isInteger(x[2]) && x[3] !== 'reais' && x[3] !== 'pedidos por dia') r.getCell(3).numFmt = '#,##0'; r.getCell(5).numFmt = '0.0%'; [3, 5].forEach(k => { r.getCell(k).alignment = {vertical: 'top', horizontal: 'right'}; }); });
   ws.autoFilter = {from: {row: 6, column: 1}, to: {row: 6 + ls.length, column: 6}};
 }
+/* ---------- cozinha: o que produzir, por dia e hora agendada ----------
+   dfProducao é a única conta. As abas da cozinha só mostram o que ela devolve. O setor da aba Itens sai da mesma regra (dfRegraSetor). */
+const DF_SETORES = {fogao: 'Fogão', churrasqueira: 'Churrasqueira', acompanhamento: 'Acompanhamento', salada: 'Salada', fritura: 'Fritura', sobremesa: 'Sobremesa'};
+const DF_SEM_SETOR = 'Sem setor';   // chave '' no lugar do setor
+const dfLimpo = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+const dfChaveNome = s => dfNomePrato(s).replace(/\bbrocolos\b/g, 'brocolis');
+/* Setor do item: pelo código do cardápio (a parte antes do "_"); se não achar, pelo nome. Item que saiu da origem continua valendo, depois dos atuais. */
+function dfRegraSetor(cardapio) {
+  const porId = new Map(), porNome = new Map(), nomes = new Map(Object.entries(DF_SETORES));
+  const setoresDe = c => [...new Set((Array.isArray(c.setores_cozinha) ? c.setores_cozinha : []).filter(x => dfLimpo(x)).map(x => { const k = dfNomePrato(x); if (!nomes.has(k)) nomes.set(k, dfLimpo(x)); return k; }))];
+  [...cardapio].sort((a, b) => !!b.presente_na_origem - !!a.presente_na_origem).forEach(c => { const x = {nome: dfLimpo(c.nome), setores: setoresDe(c)}, k = dfChaveNome(c.nome); porId.set(String(c.id), x); if (k && !porNome.has(k)) porNome.set(k, x); });
+  const ordem = [...nomes.keys(), ''];
+  return {ordem, nome: k => k ? nomes.get(k) : DF_SEM_SETOR, grafia: k => (porNome.get(k) || {}).nome,
+    de(i) { const c = porId.get(String(i.id ?? '').split('_')[0]) || porNome.get(dfChaveNome(i.name)); return c && c.setores.length ? {setores: c.setores.slice().sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b)), motivo: ''} : {setores: [''], motivo: c ? 'item sem setor no cardápio' : 'item fora do cardápio atual'}; }};
+}
+/* l: os pedidos do filtro. blocos(setor) devolve [{dia, hora, linhas: [{nome, qtd, setores, motivo, parcelas: [{p, qtd}]}]}]; sem setor, junta todos. */
+function dfProducao(l, regra, f = E.F.domfrancisco) {
+  const ativos = l.filter(p => p.situacao !== 'cancelado').sort((a, b) => (a.numero_painel ?? Infinity) - (b.numero_painel ?? Infinity) || 0), partes = [], grafias = new Map();
+  const chave = s => { const k = dfChaveNome(s), t = dfLimpo(s), g = grafias.get(k) || grafias.set(k, new Map()).get(k); g.set(t, (g.get(t) || 0) + 1); return k; };
+  const usual = k => [...grafias.get(k)].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt'))[0][0];
+  const escrever = ([k, ...obs]) => [regra.grafia(k) || usual(k), ...obs.map(usual)].join(' · ');
+  ativos.forEach(p => (p.itens || []).forEach(i => {
+    if (f.categoria && dfCategoria(i) !== f.categoria) return;   // como na lista de pratos da tela
+    const qtd = Number(i.quantity || 0), textos = c => dfLimpo(c.optionName) || dfLimpo(c.groupTitle);
+    partes.push({p, qtd, ...regra.de(i), nomes: [dfLimpo(i.name) || 'item sem nome', ...(i.observations || []).map(textos).filter(Boolean)].map(chave)});
+    (i.accompaniments || []).forEach(c => partes.push({p, qtd, setores: ['acompanhamento'], motivo: '', nomes: [chave(textos(c) || 'acompanhamento sem nome')]}));
+  }));
+  const fim = (a, b) => !a - !b || (a < b ? -1 : a > b ? 1 : 0), noSetor = s => partes.filter(x => s == null || x.setores.includes(s));   // sem data ou sem hora vai no fim
+  return {ativos, cancelados: l.length - ativos.length, dias: [...new Set(ativos.map(p => p.data_agendada || ''))].sort(fim), doisSetores: partes.some(x => x.setores.length > 1), tem: s => noSetor(s).length > 0,
+    blocos(s) {
+      const bs = new Map();
+      noSetor(s).forEach(x => {
+        const dia = x.p.data_agendada || '', hora = x.p.hora_agendada || '', kb = `${dia} ${hora}`, b = bs.get(kb) || bs.set(kb, {dia, hora, linhas: new Map()}).get(kb), k = JSON.stringify([x.nomes, x.motivo, s == null ? x.setores : 0]);
+        const n = b.linhas.get(k) || b.linhas.set(k, {nome: escrever(x.nomes), qtd: 0, setores: x.setores, motivo: x.motivo, parcelas: new Map()}).get(k);
+        n.qtd += x.qtd; n.parcelas.set(x.p, (n.parcelas.get(x.p) || 0) + x.qtd);
+      });
+      const pos = x => s == null ? regra.ordem.indexOf(x.setores[0]) : 0;
+      return [...bs.values()].sort((a, b) => fim(a.dia, b.dia) || !a.hora - !b.hora || a.hora.localeCompare(b.hora, 'pt', {numeric: true}))
+        .map(b => ({...b, linhas: [...b.linhas.values()].map(x => ({...x, parcelas: [...x.parcelas].map(([p, qtd]) => ({p, qtd}))})).sort((a, c) => pos(a) - pos(c) || c.qtd - a.qtd || a.nome.localeCompare(c.nome, 'pt'))}));
+    }};
+}
+const dfNumeros = p => [p.numero_painel, p.numero_pedido && `loja ${p.numero_pedido}`].filter(x => x != null && x !== '').join(', ') || 'sem número';
+const dfParcela = ({p, qtd}) => `${DF_TIPO[p.tipo] || dfTexto(p.tipo) || 'Pedido'} ${dfNumeros(p)}${p.situacao === 'pendente' ? ' pendente' : ''} (${num(qtd)})`;
+const dfObsPedidos = x => x.parcelas.filter(({p}) => dfLimpo(p.observacao)).map(({p}) => `${p.numero_painel ?? dfNumeros(p)}: ${dfLimpo(p.observacao)}`).join(' · ') || 'sem observação';
+const dfDiaExtenso = d => d ? `${SEMANA_L[deISO(d).getDay()]}, ${dataBR(d)}` : 'sem data na origem';
+/* Uma aba da cozinha, no desenho da planilha da loja: faixa amarela com a hora e, embaixo, 1 linha por item. setor null = todos. */
+function dfAbaCozinha(wb, nome, prod, regra, setor = null) {
+  const f = E.F.domfrancisco, dias = prod.dias, com = dias.filter(Boolean), blocos = prod.blocos(setor), q = n => plural(n, 'pedido', 'pedidos');
+  const cols = [...(setor == null ? [['Setor', x => x.setores.map(regra.nome).join(', '), '', 17]] : []), ['Item', x => x.nome, '', 46], ['Quantidade', x => x.qtd, 'qtd', 12], ['Pedidos', x => x.parcelas.map(dfParcela).join(' · '), '', 38], ['Observação do pedido', dfObsPedidos, '', 34], ...(setor === '' ? [['Motivo', x => x.motivo, '', 28]] : [])];
+  const {todas, vals} = matriz(cols, blocos.flatMap(b => b.linhas), xlsValor), n = todas.length, larg = todas.map(t => cols[t.i][3]), total = larg.reduce((a, b) => a + b, 0);
+  const alto = [`Dom Francisco, cozinha: ${setor == null ? 'todos os setores, por horário' : nome}`,
+    !dias.length ? 'Agendado para: nenhum pedido para produzir' : dias.length === 1 ? `Agendado para: ${dfDiaExtenso(dias[0])}` : `Agendado para: ${plural(com.length, 'dia', 'dias')}, de ${dataBR(com[0])} a ${dataBR(com[com.length - 1])}${com.length < dias.length ? ', e pedidos sem data na origem' : ''}`, ...dfAltoComum(),
+    `${q(prod.ativos.length)} para produzir, somando todos os setores. ${prod.cancelados ? `${plural(prod.cancelados, 'pedido cancelado ficou', 'pedidos cancelados ficaram')} fora.` : 'Nenhum pedido cancelado neste filtro.'}`,
+    `Nomes iguais formam 1 linha, sem diferença de acento, maiúscula ou espaço. "Brócolos" conta como "brócolis". Observação diferente e "(individual)" ficam em outra linha. O acompanhamento escolhido no prato conta no setor Acompanhamento.${prod.doisSetores ? ' Item de 2 setores aparece na aba de cada setor e 1 vez em "Por horário".' : ''}`,
+    ...(f.categoria ? [`Filtro Categoria ligado: só entram os itens de "${f.categoria}" e os acompanhamentos escolhidos neles.`] : [])];
+  const cab = alto.length + 1, ws = wb.addWorksheet(nome, {views: [{state: 'frozen', ySplit: cab}], pageSetup: {paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: `${cab}:${cab}`, horizontalCentered: true, margins: {left: .25, right: .25, top: .4, bottom: .4, header: .2, footer: .2}}});
+  ws.columns = larg.map(width => ({width}));
+  const fio = {style: 'thin'}, borda = {top: fio, left: fio, bottom: fio, right: fio}, meio = {horizontal: 'center', vertical: 'middle', wrapText: true};
+  const faixa = (texto, font, altura, fundo) => { const r = ws.addRow([cgLimpo(texto)]), c = r.getCell(1); if (n > 1) ws.mergeCells(r.number, 1, r.number, n); c.numFmt = '@'; c.font = font; c.alignment = meio; r.height = altura; if (fundo) { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: fundo}}; c.border = borda; } return c; };
+  alto.forEach((x, i) => { faixa(x, i ? {} : {bold: true, size: 14}, i ? 15 * Math.ceil(x.length / (total * .95)) : 22).alignment = {...meio, horizontal: 'left'}; });
+  const h = ws.addRow(todas.map(t => t.h)); h.height = 22; h.eachCell(c => { c.numFmt = '@'; c.font = {bold: true}; c.alignment = meio; c.border = borda; });
+  if (!blocos.length) return faixa('nenhum item para produzir com estes filtros', {bold: true}, 22);
+  let dia = null, k = 0;
+  blocos.forEach((b, i) => {
+    if (i) ws.addRow([]);   // separa os blocos
+    if (dias.length > 1 && b.dia !== dia) faixa(dfDiaExtenso(b.dia), {bold: true, size: 13, color: {argb: 'FFFFFFFF'}}, 22, 'FF1F2A44');
+    dia = b.dia; faixa(b.hora || 'sem hora na origem', {bold: true, size: 12}, 18, 'FFFFFF00');
+    b.linhas.forEach(() => { ws.addRow(vals[k++].map((v, j) => v ?? (todas[j].p ? 'sem continuação' : 'não informado na origem'))).eachCell((c, j) => { c.numFmt = XLS_FMT[todas[j - 1].t] || '@'; c.alignment = meio; c.border = borda; }); });
+  });
+}
+/* Nome de aba que o Excel aceita: até 31 letras, sem sinal proibido e sem repetir o de outra aba. */
+function dfNomeAba(nome, usados) {
+  const base = nome.replace(/[*?:\\/[\]]+/g, ' ').replace(/^['\s]+|['\s]+$/g, '').slice(0, 31).trim() || 'Setor'; let x = base;
+  for (let i = 2; usados.has(x.toLowerCase()); i++) x = `${base.slice(0, 26).trim()} (${i})`;
+  usados.add(x.toLowerCase()); return x;
+}
+function dfAbasCozinha(wb, l, regra) {
+  const prod = dfProducao(l, regra), usados = new Set(['por horário', 'sem setor', 'itens', 'retiradas', 'entregas', 'clientes', 'cardápio', 'configurações', 'análise']);
+  dfAbaCozinha(wb, 'Por horário', prod, regra);
+  regra.ordem.filter(Boolean).forEach(s => dfAbaCozinha(wb, dfNomeAba(regra.nome(s), usados), prod, regra, s));
+  if (prod.tem('')) dfAbaCozinha(wb, DF_SEM_SETOR, prod, regra, '');
+}
 function dfMontarExcel(ExcelJS, l, extra) {
   const wb = novaPlanilha(ExcelJS), cols = colunasDe(DF_XLS_PEDIDO, l, ['tipo']);   // o tipo é a própria aba
-  const sem = 'não informado na origem';
+  const sem = 'não informado na origem', regra = dfRegraSetor(extra.itens);
+  dfAbasCozinha(wb, l, regra);
+  xlsAba(wb, 'Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map((i, n) => ({p, i, n: n + 1, s: regra.de(i), nomeSetor: regra.nome}))), sem);
   xlsAba(wb, 'Retiradas', cols, l.filter(p => p.tipo === 'retirada'), sem); xlsAba(wb, 'Entregas', cols, l.filter(p => p.tipo === 'entrega'), sem);
-  xlsAba(wb, 'Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map((i, n) => ({p, i, n: n + 1}))), sem);
   const internos = ['nome', 'valores_visiveis', 'chaves_ocultas'], aba = (nome, defs, linhas) => xlsAba(wb, nome, colunasDe(defs, linhas, internos), linhas, sem);
   aba('Clientes', DF_XLS_CLIENTE, extra.clientes); aba('Cardápio', DF_XLS_CARDAPIO, dfCardapio(extra.categorias, extra.itens)); aba('Configurações', DF_XLS_CONFIG, dfConfiguracoes(extra.configuracoes));
   dfAbaAnalise(wb, l);
