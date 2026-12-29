@@ -2049,11 +2049,12 @@ function exportarLembretes() {
 /* ============================== DOM FRANCISCO ============================== */
 /* Retiradas e entregas do Dom Francisco. Só a Adriana vê: quem barra é a RLS das tabelas dom_francisco_*;
    o id aqui só esconde o menu e evita a consulta. Os pedidos ficam só na memória da página e saem dela
-   ao sair ou trocar de conta. Quem atualiza é o atalho "Adriana Dom Francisco". */
+   ao sair ou trocar de conta. Quem atualiza é a rotina do banco, a cada 15 minutos, e o atalho "Adriana Dom Francisco". */
 IC.sacola = '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>';
 const DF_FILTROS = {busca: '', tipo: '', situacao: '', forma: '', pgto: '', preset: '', de: '', ate: '', ordem: 'agendado', dir: 'desc'};
 E.F.domfrancisco = {...DF_FILTROS};
-const DF = {pedidos: null, ultima: null, falha: null, lidoEm: 0, vez: 0};
+const DF_ATRASO_MS = 3600000;   // sem atualização com sucesso há mais de 1 hora: a tela avisa
+const DF = {pedidos: null, ultima: null, falha: null, atrasada: false, lidoEm: 0, vez: 0};
 const DF_COLUNAS = 'id,numero_pedido,tipo,situacao,loja,endereco_entrega,data_agendada,hora_agendada,forma_pagamento,situacao_pagamento,troco_para,enviar_maquininha,observacao,subtotal,taxa_entrega,total,itens,feito_em,cpf_nota,cliente_origem_id,cliente_nome,cliente_telefone,cliente_email,cliente_cpf,cliente_bairro,cliente_cep,cliente_endereco,cliente_cadastrado_em,presente_na_origem,sumiu_em';
 const DF_TIPO = {retirada: 'Retirada', entrega: 'Entrega'};
 const DF_SIT = {pendente: ['Pendente', 'alerta'], confirmado: ['Confirmado', 'marca'], pronto: ['Pronto', ''], entregue: ['Entregue', 'ok'], cancelado: ['Cancelado', 'erro']};
@@ -2079,7 +2080,7 @@ const ehAdriana = () => !!E.eu && E.eu.id === ID_ADRIANA;
 
 /* Tira os pedidos da memória e da página. */
 function limparDomFrancisco() {
-  Object.assign(DF, {pedidos: null, ultima: null, falha: null, lidoEm: 0, vez: DF.vez + 1}); delete E.fonte.domfrancisco;
+  Object.assign(DF, {pedidos: null, ultima: null, falha: null, atrasada: false, lidoEm: 0, vez: DF.vez + 1}); delete E.fonte.domfrancisco;
   E.F.domfrancisco = {...DF_FILTROS};
   if (E.aba === 'domfrancisco') { E.aba = 'hoje'; $('#paineis').innerHTML = $('#kpis').innerHTML = ''; fecharJanela(); if (E.eu) desenhar(); }
 }
@@ -2098,6 +2099,7 @@ async function dfCarregar() {
         p._busca = normal([p.numero_pedido, p.cliente_nome, p.cliente_telefone, String(p.cliente_telefone || '').replace(/\D/g, ''), ...(p.itens || []).map(i => i.name)].join(' '));
       });
       Object.assign(DF, {pedidos: l, ultima: ok[0] || null, falha: fim[0] && fim[0].status === 'erro' ? fim[0] : null});
+      DF.atrasada = DF.ultima ? Date.now() - new Date(DF.ultima.finalizado_em) > DF_ATRASO_MS : !!DF.falha;   // medido na hora da leitura
     });
   } catch (e) { if (E.fonte.domfrancisco.estado === 'negado') DF.pedidos = null; }
   if (E.aba === 'domfrancisco') desenhar();
@@ -2136,7 +2138,7 @@ function linhaPedido(p) {
 const dfOps = (campo, mapa, rot, chave, todos) => { const c = dfConta(DF.pedidos || [], campo); return [['', todos], ...dfPresentes(campo, mapa).map(k => [k, rot({[chave]: k}), c[k]])]; };
 TELAS.domfrancisco = {
   id: 'domfrancisco', nome: 'Dom Francisco', curto: 'Pedidos', i: 'sacola', adriana: true, busca: 'pedido, cliente, telefone ou item', principal: {rot: 'Baixar Excel', curto: 'Excel', acao: 'df-excel'},
-  sub: () => [DF.pedidos ? DF.ultima ? `Atualizado em ${dfQuando(DF.ultima.finalizado_em)}` : 'Ainda não houve atualização' : 'Retiradas e entregas', dadoAntigo('domfrancisco'), 'pelo atalho do computador', 'só você vê esta tela'],
+  sub: () => [DF.pedidos ? DF.ultima ? `Atualizado em ${dfQuando(DF.ultima.finalizado_em)}` : 'Ainda não houve atualização' : 'Retiradas e entregas', dadoAntigo('domfrancisco'), 'automático, de 15 em 15 minutos', 'só você vê esta tela'],
   abrir() { if (!DF.pedidos || Date.now() - DF.lidoEm > 300000) dfCarregar(); },
   recarregar: () => dfCarregar(),
   filtros: () => [{ch: 'situacao', rot: 'Situação', pad: '', ops: () => dfOps(p => p.situacao, DF_SIT, dfSit, 'situacao', 'Todas')}, {ch: 'forma', rot: 'Pagamento', pad: '', ops: () => dfOps(p => p.forma_pagamento, DF_FORMA, dfForma, 'forma_pagamento', 'Todas as formas')}, {ch: 'periodo', tipo: 'periodo', rot: 'Período', pad: '', ops: () => DF_PERIODOS},
@@ -2148,7 +2150,7 @@ TELAS.domfrancisco = {
     const f = E.F.domfrancisco, l = DF.pedidos ? dfFiltrados() : [], F = ['domfrancisco'], r = l.filter(p => p.tipo === 'retirada'), e = l.filter(p => p.tipo !== 'retirada'), soma = x => x.reduce((s, p) => s + Math.round(Number(p.total || 0) * 100), 0) / 100, canc = l.filter(p => p.situacao === 'cancelado');
     f.ordenar = `${f.ordem}:${f.dir}`;
     const temF = f.busca || f.tipo || f.situacao || f.forma || f.pgto || f.de || f.ate, vazio = ['sacola', temF ? 'Nenhum pedido com estes filtros.' : 'Nenhum pedido.', temF ? '<button type="button" class="btn" data-acao="limpar">Limpar filtros</button>' : ''];
-    const com = 'com os cancelados', falha = DF.falha ? `<span>A última atualização falhou em ${dfQuando(DF.falha.finalizado_em || DF.falha.iniciado_em)}: ${esc(DF.falha.mensagem || 'motivo não registrado')}</span>` : '', regra = 'Conta os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos.';
+    const com = 'com os cancelados', falha = DF.atrasada ? `<span>${DF.ultima ? `Sem atualização há mais de 1 hora. A última com sucesso foi em ${dfQuando(DF.ultima.finalizado_em)}.` : 'Ainda não houve atualização com sucesso.'}${DF.falha ? ` A última tentativa falhou em ${dfQuando(DF.falha.finalizado_em || DF.falha.iniciado_em)}: ${esc(DF.falha.mensagem || 'motivo não registrado')}` : ''}</span>` : '', regra = 'Conta os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos.';
     const med = [['Cancelados', num(canc.length)], ['Valor dos cancelados', moeda(soma(canc))], ['Fora da origem', num(l.filter(p => !p.presente_na_origem).length)]];
     return {
       kpis: [
@@ -2179,7 +2181,7 @@ function dfVer(id) {
 function dfAjuda() {
   abrirJanela({titulo: 'Sobre a tela Dom Francisco', larg: 560, corpo: `<h3>O que é</h3><div>Todas as retiradas e entregas do Dom Francisco. Clique num pedido para ver as informações completas.</div>
     <h3>De onde vêm os dados</h3><div>Do sistema de pedidos do Dom Francisco. O painel só lê: nada muda lá.</div>
-    <h3>Quando são atualizados</h3><div>Quando o atalho "Adriana Dom Francisco" é aberto no computador do Bruno. A data e a hora da última atualização ficam embaixo do título.</div>
+    <h3>Quando são atualizados</h3><div>Sozinhos, de 15 em 15 minutos, mesmo com o computador do Bruno desligado. O atalho "Adriana Dom Francisco" também atualiza, na hora em que é aberto. A data e a hora da última atualização com sucesso ficam embaixo do título. Para ver os pedidos novos com a tela aberta, abra "Mais ações" e use "Atualizar". Se passar mais de 1 hora sem atualização com sucesso, a tela mostra um aviso.</div>
     <h3>${DF_FORA}</h3><div>O pedido foi apagado no sistema do Dom Francisco depois de ter sido lido. Ele continua guardado aqui, com a data em que deixou de aparecer.</div>
     <h3>Totais e Excel</h3><div>Os totais somam os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos. Sem filtro, leva todos.</div>
     <h3>Quem vê</h3><div>Só você. Os outros usuários do painel não veem esta tela nem os pedidos.</div>`});
