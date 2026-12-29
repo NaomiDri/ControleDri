@@ -1,7 +1,7 @@
 /* sw.js: guarda no aparelho só a casca pública do painel (página, bibliotecas, fonte e ícones).
    Nunca guarda resposta do banco, conta ou senha: pedido a outro endereço nem passa por aqui.
    VERSAO e ARQUIVOS vêm de ferramentas/versao_pwa.py. Rode o script antes de publicar. */
-const VERSAO = 'ec9b822e973f';
+const VERSAO = 'cc5ca271041b';
 const CASCA = 'painel-dri-' + VERSAO;
 const ARQUIVOS = ['./', 'manifest.webmanifest', 'vendor/supabase-2.49.4.js', 'vendor/exceljs-4.4.0.min.js', 'vendor/inter-latin-4.woff2', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-180.png'];
 const url = a => new URL(a, self.registration.scope).href;

@@ -2144,7 +2144,7 @@ TELAS.domfrancisco = {
   filtros: () => [{ch: 'situacao', rot: 'Situação', pad: '', ops: () => dfOps(p => p.situacao, DF_SIT, dfSit, 'situacao', 'Todas')}, {ch: 'forma', rot: 'Pagamento', pad: '', ops: () => dfOps(p => p.forma_pagamento, DF_FORMA, dfForma, 'forma_pagamento', 'Todas as formas')}, {ch: 'periodo', tipo: 'periodo', rot: 'Período', pad: '', ops: () => DF_PERIODOS},
     {ch: 'tipo', rot: 'Tipo', pad: '', extra: true, ops: () => dfOps(p => p.tipo, DF_TIPO, p => DF_TIPO[p.tipo] || p.tipo, 'tipo', 'Todos')}, {ch: 'pgto', rot: 'Situação do pagamento', pad: '', extra: true, ops: () => dfOps(dfPgtoCod, DF_PGTO, dfPgto, 'situacao_pagamento', 'Todas')},
     {ch: 'ordenar', rot: 'Ordem', pad: 'agendado:desc', extra: true, ops: () => DF_ORDEM.flatMap(([k, r, a, d]) => [[`${k}:asc`, `${r}, ${a}`], [`${k}:desc`, `${r}, ${d}`]])}],
-  mais: () => [['df-excel', 'baixar', 'Baixar Excel', 'Retiradas, entregas e itens dos pedidos do filtro'], ['df-ajuda', 'info', 'Sobre esta tela', 'De onde vêm os dados, quando atualizam e quem vê']],
+  mais: () => [['df-excel', 'baixar', 'Baixar Excel', 'Pedidos do filtro, com os itens, e todos os clientes, o cardápio e as configurações'], ['df-ajuda', 'info', 'Sobre esta tela', 'De onde vêm os dados, quando atualizam e quem vê']],
   aoFiltrar(ch, v, f) { if (ch === 'ordenar') [f.ordem, f.dir] = v.split(':'); },
   dados() {
     const f = E.F.domfrancisco, l = DF.pedidos ? dfFiltrados() : [], F = ['domfrancisco'], r = l.filter(p => p.tipo === 'retirada'), e = l.filter(p => p.tipo !== 'retirada'), soma = x => x.reduce((s, p) => s + Math.round(Number(p.total || 0) * 100), 0) / 100, canc = l.filter(p => p.situacao === 'cancelado');
@@ -2183,11 +2183,11 @@ function dfAjuda() {
     <h3>De onde vêm os dados</h3><div>Do sistema de pedidos do Dom Francisco. O painel só lê: nada muda lá.</div>
     <h3>Quando são atualizados</h3><div>Sozinhos, de 15 em 15 minutos, mesmo com o computador do Bruno desligado. O atalho "Adriana Dom Francisco" também atualiza, na hora em que é aberto. A data e a hora da última atualização com sucesso ficam embaixo do título. Para ver os pedidos novos com a tela aberta, abra "Mais ações" e use "Atualizar". Se passar mais de 1 hora sem atualização com sucesso, a tela mostra um aviso.</div>
     <h3>${DF_FORA}</h3><div>O pedido foi apagado no sistema do Dom Francisco depois de ter sido lido. Ele continua guardado aqui, com a data em que deixou de aparecer.</div>
-    <h3>Totais e Excel</h3><div>Os totais somam os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos. Sem filtro, leva todos.</div>
+    <h3>Totais e Excel</h3><div>Os totais somam os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos. Sem filtro, leva todos. As abas Clientes, Cardápio e Configurações vão sempre inteiras, sem filtro. Valor de configuração que parece senha ou chave fica oculto.</div>
     <h3>Quem vê</h3><div>Só você. Os outros usuários do painel não veem esta tela nem os pedidos.</div>`});
 }
 
-/* Excel: abas Retiradas, Entregas e Itens. */
+/* Excel: abas Retiradas, Entregas e Itens (pedidos do filtro); Clientes, Cardápio e Configurações (tudo o que foi lido). */
 const dfDia = iso => iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`) : null;
 const dfHora = ts => { if (!ts) return null; const o = dfPartes(ts); return new Date(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:${o.second}Z`); };   // hora de Brasília na célula
 const dfListar = l => (l || []).map(c => [...new Set([c.groupTitle, c.optionName])].filter(Boolean).join(': ') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ');
@@ -2200,10 +2200,33 @@ const DF_XLS_PEDIDO = [['Nº do pedido', 'numero_pedido'], ['Situação', 'situa
 const DF_XLS_ITEM = [['Nº do pedido', x => x.p.numero_pedido], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => x.p.data_agendada, 'dia'], ['Cliente', x => x.p.cliente_nome], ['Item', x => x.i.name], ['Quantidade', x => x.i.quantity, 'qtd'],
   ['Preço unitário', x => x.i.price, 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments)], ['Observações do item', x => dfListar(x.i.observations)], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id],
   ['Linha no pedido', x => x.n, 'qtd'], ['Código do item', x => x.i.id], ['Imagem', x => x.i.image]];
-function dfMontarExcel(ExcelJS, l) {
+const DF_XLS_CONTROLE = [['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora'], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora']];
+const DF_XLS_FIM = [['Registro como veio da origem', 'dados_origem', 'json'], ['Execução do leitor', 'execucao_id']];
+const DF_XLS_CLIENTE = [['Cliente', 'nome'], ['Telefone', 'telefone'], ['E-mail', 'email'], ['CPF', 'cpf', '', v => dfCpf(v)], ['Endereço', 'endereco'], ['Bairro', 'bairro'], ['CEP', 'cep', '', v => dfCep(v)], ['Cadastrado em', 'cadastrado_em', 'hora'],
+  ['Alterado na origem em', 'alterado_na_origem_em', 'hora'], ['Código do cliente', 'usuario_id'], ['Código do cadastro', 'id'], ...DF_XLS_CONTROLE, ...DF_XLS_FIM];
+const dfGrupos = l => Array.isArray(l) ? l.map(g => `${g.title || 'sem título'}${g.required ? ' (obrigatório)' : ''}: ${(g.options || []).map(o => o.name + (Number(o.price) ? ` (+ ${moeda(o.price)})` : '')).join(', ')}`).join(' | ') : l;
+const DF_XLS_CARDAPIO = [['Registro', '_registro'], ['Categoria', '_categoria'], ['Item', '_item'], ['Descrição', 'descricao', 'longo'], ['Preço', 'preco', 'valor'], ['Disponível', 'disponivel'], ['Contém glúten', 'contem_gluten'], ['Contém lactose', 'contem_lactose'], ['Contém nozes', 'contem_nozes'],
+  ['Acompanhamentos', 'grupos_acompanhamento', 'longo', v => dfGrupos(v)], ['Observações do item', 'grupos_observacao', 'longo', v => dfGrupos(v)], ['Setores da cozinha', 'setores_cozinha', '', v => Array.isArray(v) ? v.join(', ') : v], ['Cliente escolhe a quantidade', 'escolhe_quantidade'], ['Ordem na lista', 'ordem', 'qtd'],
+  ['Endereço da imagem', 'imagem_url'], ['Criado na origem em', 'criado_em', 'hora'], ['Alterado na origem em', 'alterado_na_origem_em', 'hora'], ['Código', 'id'], ['Código da categoria', 'categoria_origem_id'], ...DF_XLS_CONTROLE, ...DF_XLS_FIM];
+const DF_XLS_CONFIG = [['Configuração', '_chave'], ['Valor', '_valor', 'longo'], ['Código do registro', 'id'], ...DF_XLS_CONTROLE, ['Execução do leitor', 'execucao_id']];
+/* Uma linha por categoria, seguida dos itens dela. Item sem categoria, ou de categoria que não foi lida, vai no fim. */
+function dfCardapio(cats, itens) {
+  const ordem = (a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity) || String(a.nome).localeCompare(String(b.nome), 'pt') || 0, ids = new Set(cats.map(c => c.id));
+  const item = (i, cat) => ({...i, _registro: 'Item', _categoria: cat, _item: i.nome});
+  return [...cats.slice().sort(ordem).flatMap(c => [{...c, _registro: 'Categoria', _categoria: c.nome}, ...itens.filter(i => i.categoria_origem_id === c.id).sort(ordem).map(i => item(i, c.nome))]),
+    ...itens.filter(i => !ids.has(i.categoria_origem_id)).sort(ordem).map(i => item(i, 'Sem categoria'))];
+}
+/* Uma linha por valor. O valor que parece segredo não chega ao navegador: a leitura já traz o aviso no lugar dele. */
+function dfConfiguracoes(l) {
+  const folhas = (v, c) => v && typeof v === 'object' && Object.keys(v).length ? Object.entries(v).flatMap(([k, x]) => folhas(x, Array.isArray(v) ? `${c}[${Number(k) + 1}]` : c ? `${c}.${k}` : k)) : [[c, v && typeof v === 'object' ? 'vazio' : v]];
+  return l.flatMap(x => folhas(x.valores_visiveis, '').map(([_chave, _valor]) => ({...x, _chave, _valor})));
+}
+function dfMontarExcel(ExcelJS, l, extra) {
   const wb = novaPlanilha(ExcelJS), cols = colunasDe(DF_XLS_PEDIDO, l, ['tipo']);   // o tipo é a própria aba
   xlsAba(wb, 'Retiradas', cols, l.filter(p => p.tipo === 'retirada')); xlsAba(wb, 'Entregas', cols, l.filter(p => p.tipo === 'entrega'));
   xlsAba(wb, 'Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map((i, n) => ({p, i, n: n + 1}))));
+  const internos = ['nome', 'valores_visiveis', 'chaves_ocultas'], aba = (nome, defs, linhas) => xlsAba(wb, nome, colunasDe(defs, linhas, internos), linhas);
+  aba('Clientes', DF_XLS_CLIENTE, extra.clientes); aba('Cardápio', DF_XLS_CARDAPIO, dfCardapio(extra.categorias, extra.itens)); aba('Configurações', DF_XLS_CONFIG, dfConfiguracoes(extra.configuracoes));
   return wb;
 }
 async function dfExcel() {
@@ -2212,10 +2235,12 @@ async function dfExcel() {
   toast('Gerando a planilha…');
   try {
     // o que a tela não usa só é lido aqui, na hora de gerar
-    const [ExcelJS, resto] = await Promise.all([carregarExcelJS(), lerEmBlocos('dom_francisco_pedidos', {colunas: 'id,primeira_leitura_em,atualizado_em,dados_origem,execucao_id'})]);
+    const [ExcelJS, resto, clientes, categorias, itens, configuracoes] = await Promise.all([carregarExcelJS(), lerEmBlocos('dom_francisco_pedidos', {colunas: 'id,primeira_leitura_em,atualizado_em,dados_origem,execucao_id'}),
+      lerEmBlocos('dom_francisco_clientes', {nome: 'clientes'}), lerEmBlocos('dom_francisco_cardapio_categorias', {nome: 'categorias'}), lerEmBlocos('dom_francisco_cardapio_itens', {nome: 'itens do cardápio'}),
+      lerEmBlocos('dom_francisco_configuracoes', {nome: 'configurações', colunas: 'id,valores_visiveis,presente_na_origem,sumiu_em,primeira_leitura_em,atualizado_em,execucao_id'})]);   // dados_origem das configurações o banco não entrega
     if (!ehAdriana()) return;
     const porId = new Map(resto.map(x => [x.id, x])), o = dfPartes(Date.now());
-    await baixarPlanilha(nomeArquivo(`Dom Francisco ${o.year}-${o.month}-${o.day} ${o.hour}h${o.minute}`, filtros, 'xlsx'), dfMontarExcel(ExcelJS, l.map(p => ({...p, ...porId.get(p.id)}))));
+    await baixarPlanilha(nomeArquivo(`Dom Francisco ${o.year}-${o.month}-${o.day} ${o.hour}h${o.minute}`, filtros, 'xlsx'), dfMontarExcel(ExcelJS, l.map(p => ({...p, ...porId.get(p.id)})), {clientes, categorias, itens, configuracoes}));
     toast(`Planilha gerada com ${num(l.length)} pedido${l.length === 1 ? '' : 's'}.`);
     // sem registrar_evento: o registro de atividades aparece para os outros administradores
   } catch (e) { toast(`Não foi possível gerar a planilha: ${msgErro(e)}`, 'erro'); }
