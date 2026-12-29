@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Painel DRI">
 <meta name="robots" content="noindex">
+<!-- só o que o painel usa: o banco, o mapa da ficha da academia e as imagens do mapa do Dom Francisco -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://eyxdioqqyclisnkyauvt.supabase.co; frame-src https://www.openstreetmap.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="theme-color" content="#E8EEF6">
 <title>Painel DRI</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -58,7 +60,7 @@ button{cursor:pointer} button:disabled{cursor:default}
 :focus-visible{outline:2px solid var(--ac);outline-offset:-2px} .janela:focus{outline:0}
 ::placeholder{color:var(--mt);opacity:1}
 h1,h2,h3{margin:0;font-weight:600} h3{font-size:1em}
-a{color:var(--ac)} svg{width:1.2em;height:1.2em;flex:none}
+a{color:var(--ac)} svg:where(:not(.leaflet-zoom-animated)){width:1.2em;height:1.2em;flex:none}
 .oculto{display:none!important} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .vidro{background:var(--sf);border:1px solid var(--ar);box-shadow:var(--sb);backdrop-filter:var(--vidro);-webkit-backdrop-filter:var(--vidro)}
 .corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;min-width:0}
@@ -197,6 +199,38 @@ a{color:var(--ac)} svg{width:1.2em;height:1.2em;flex:none}
 /* Dom Francisco na janela */
 .df-sec h3{margin-bottom:4px} .df-item{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln)} .df-item>div:last-child{font-weight:600;white-space:nowrap}
 
+/* ===================== Dom Francisco: filtros à vista, análise e mapa ===================== */
+.seg-l{display:flex;gap:6px;flex:none;align-items:center;min-width:0} .seg-l .seg-p{flex:1} .filt .seg-l .seg-p{min-width:calc(var(--fz)*11.5)} .bt-mp{padding:0 calc(var(--fz)*.75);min-height:calc(var(--tq)*.91);gap:.35em}
+.faixa{flex:none;display:flex;align-items:center;gap:8px;min-height:calc(var(--tq)*.73);min-width:0} .fx-l{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0;max-height:calc(var(--tq)*1.62);align-content:center}
+.fx{display:inline-flex;align-items:stretch;height:calc(var(--tq)*.73);border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mt);font-size:var(--pq);font-weight:500;max-width:100%;flex:none} button.fx{padding:0 calc(var(--fz)*.7);align-items:center;white-space:nowrap}
+.fx.on{border:2px solid var(--ac);background:var(--at);color:var(--tx);font-weight:700} .fx.on button{border:0;background:transparent;padding:0 0 0 calc(var(--fz)*.6);font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis} .fx.on .fx-x{flex:none;width:calc(var(--tq)*.68);padding:0;display:flex;align-items:center;justify-content:center;color:var(--ac)} .fx-x svg{width:calc(var(--tq)*.32);height:calc(var(--tq)*.32);stroke-width:2.6}
+.fx-n{font-size:var(--pq);color:var(--mt);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums} .fx-0{font-size:var(--pq);color:var(--mt);white-space:nowrap}
+.aj{flex:none;width:calc(var(--tq)*.62);height:calc(var(--tq)*.62);border:0;background:transparent;color:var(--mt);padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:99px} .aj span{width:calc(var(--tq)*.39);height:calc(var(--tq)*.39);border-radius:99px;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:var(--pp);font-weight:700;line-height:1}
+.cab .sub .aj{width:calc(var(--tq)*.5);height:calc(var(--tq)*.36);vertical-align:middle} .cab .sub .aj span{width:calc(var(--tq)*.34);height:calc(var(--tq)*.34)}
+.an{grid-column:1/-1;display:grid;gap:var(--g);min-height:0;min-width:0} .an[data-modo=m3]{grid-template:minmax(0,1.18fr) minmax(0,1fr)/repeat(3,minmax(0,1fr));grid-template-areas:"g g d" "h m p"} .an[data-modo=m2]{grid-template:minmax(0,1fr) minmax(0,1.75fr) minmax(0,.95fr)/repeat(2,minmax(0,1fr));grid-template-areas:"g g" "d h" "m p"} .an[data-modo=m1]{grid-template:minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)} .an[data-modo=duo]{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr))} .an[data-modo=solo]{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.an-d{display:grid;gap:var(--g);grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0}
+.ah{flex:none;min-height:calc(var(--tq)*.8);display:flex;align-items:center;gap:4px;padding:2px 6px 2px calc(var(--fz)*.8)} .ah h2{font-size:1em;white-space:nowrap} .ah .vao{flex:1} .ah .vira{width:calc(var(--tq)*.86);height:calc(var(--tq)*.73);border-radius:999px;border:0;background:var(--s2);color:var(--tx);font-size:1.2em;padding:0;flex:none} .ah small{font-size:var(--pq);color:var(--mt);white-space:nowrap} .ah.vai{padding-left:6px}
+.graos{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--s2);border-radius:999px;padding:2px;flex:none} .graos button{border:0;background:transparent;border-radius:999px;min-height:calc(var(--tq)*.62);padding:0 calc(var(--fz)*.65);font-size:var(--pq);font-weight:600;color:var(--mt);white-space:nowrap} .graos .on{background:var(--pi);color:var(--tx);box-shadow:var(--sp)} .an[data-modo=solo] .graos{margin:0 8px 2px} .an[data-modo=duo] .graos button{padding:0 calc(var(--fz)*.42)}
+.ac-c{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;padding:0 calc(var(--fz)*.8) calc(var(--fz)*.5);overflow:hidden} .leitura{flex:none;font-size:var(--pq);color:var(--mt);line-height:1.3;min-height:1.3em} .leitura b{color:var(--tx);font-weight:700}
+.graf{flex:1;min-height:0;min-width:0;position:relative;touch-action:pan-y} .graf svg{position:absolute;inset:0;width:100%;height:100%;display:block} .graf text{font-size:var(--pq);fill:var(--mt);font-variant-numeric:tabular-nums} .graf .bar{fill:var(--ac)} .graf .bar.sel{fill:var(--tx)} .graf .area{fill:var(--at)} .graf .traco{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round} .graf .grade{stroke:var(--ln);stroke-width:1} .graf .mira{stroke:var(--tx);stroke-width:1.5} .graf .ponto{fill:var(--tx);stroke:var(--pi);stroke-width:2} .graf svg:focus-visible{outline-offset:-1px}
+.rk{flex:1;min-height:0;display:grid;grid-template-columns:max-content minmax(12px,1fr) max-content;column-gap:10px;align-content:space-evenly;font-size:var(--pq);line-height:1.25} .rk>div{display:contents} .rk span{align-self:center;white-space:nowrap} .rk .tr{height:calc(var(--fz)*.55);border-radius:4px;background:var(--s2);overflow:hidden} .rk .tr i{display:block;height:100%;width:var(--w);background:var(--ac);border-radius:0 4px 4px 0} .rk b{font-weight:700;font-variant-numeric:tabular-nums} .rk em{font-style:normal;color:var(--mt)} .rk .vl{text-align:right} .rk.poucos{align-content:start;row-gap:calc(var(--fz)*.6);padding-top:4px}
+.ext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))} .ext>div{position:relative;min-width:0;padding:calc(var(--fz)*.45) calc(var(--fz)*.6);display:flex;flex-direction:column;justify-content:center;gap:1px} .ext>div+div{border-left:1px solid var(--ln)} .ext span{font-size:var(--pq);color:var(--mt);line-height:1.2} .ext b{font-size:1.3em;line-height:1.15;font-variant-numeric:tabular-nums} .ext .en{font-size:1em;color:var(--tx);display:flex;align-items:center;justify-content:space-between;gap:4px} .ext .aj{height:calc(var(--tq)*.5)} .an[data-modo=solo] .ext,.an[data-modo=duo] .ext{flex:1;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);padding-bottom:4px} .an:is([data-modo=solo],[data-modo=duo]) .ext>div{padding:2px 0;flex-flow:row wrap;align-items:center;align-content:center;justify-content:flex-start;gap:0 8px} .an:is([data-modo=solo],[data-modo=duo]) .ext>div+div{border-left:0;border-top:1px solid var(--ln)}
+.pr{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column} .pr-l{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:6px;align-items:baseline;font-size:var(--pq);line-height:1.22;padding:3px 0;border-bottom:1px solid var(--ln);flex:none} .pr-l i{font-style:normal;color:var(--mt);font-variant-numeric:tabular-nums} .pr-l b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .pr-l b em{font-style:normal;font-weight:400;color:var(--mt)} .pr-l small{display:block;color:var(--mt);font-size:var(--pq)} .j-corpo .pr-l{font-size:max(12px,.88em);padding:8px 0}
+.ver-t{flex:none;align-self:flex-start;border:0;background:transparent;color:var(--ac);font-weight:600;font-size:var(--pq);padding:0;min-height:calc(var(--tq)*.6);text-align:left}
+.op-g{display:flex;flex-wrap:wrap;gap:6px} .op-g button{min-height:calc(var(--tq)*.82);padding:4px calc(var(--fz)*.8);border-radius:20px;border:1px solid var(--ln);background:transparent;font-size:max(12px,.86em);font-weight:500;text-align:left} .op-g button small{color:var(--mt)} .op-g .on{border:2px solid var(--ac);background:var(--at);font-weight:700}
+.gf{display:flex;flex-direction:column;gap:6px;padding-bottom:calc(var(--fz)*.5);border-bottom:1px solid var(--ln)} .gf h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .conta{font-variant-numeric:tabular-nums;font-weight:600}
+/* mapa: só carrega quando a janela abre. O fundo fica claro nos 2 temas para a escala ser a mesma */
+.janela.cheia{height:100%} .cheia>.j-corpo{padding:calc(var(--fz)*.6)!important;overflow:hidden!important;gap:6px!important} .cheia>.j-corpo>.mp-m{flex:1 1 0}
+.mp-op{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .mp-op .graos button{min-height:calc(var(--tq)*.68)} .mp-op .btn{min-height:calc(var(--tq)*.73);font-size:var(--pq);padding:0 calc(var(--fz)*.7)}
+.mp-m{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--fz)*20);gap:calc(var(--fz)*.6);min-height:0} .mp-q{position:relative;min-height:0;min-width:0;border-radius:12px;overflow:hidden;background:#DDE4EC;border:1px solid var(--ln)} #mp-mapa{position:absolute;inset:0;background:#DDE4EC;font:inherit;color:#0F1B2D;z-index:0} :root[data-theme=dark] #mp-mapa .leaflet-tile-pane{filter:brightness(.88)}
+.mp-av{position:absolute;left:8px;right:56px;top:8px;z-index:2;background:rgba(255,255,255,.95);color:#7A4E00;border-radius:10px;padding:5px 9px;font-size:var(--pq);line-height:1.25;pointer-events:none}
+.mp-lg{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(255,255,255,.94);color:#0F1B2D;border-radius:10px;padding:5px 9px;font-size:var(--pq);line-height:1.25;pointer-events:none} .mp-lg div{display:flex;align-items:center;gap:6px;white-space:nowrap} .mp-lg i{width:14px;height:12px;border-radius:3px;border:1px solid rgba(15,27,45,.35);flex:none}
+.mp-l{min-height:0;display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--sf)} .mp-l h3{padding:6px 10px;border-bottom:1px solid var(--ln);font-size:var(--pq);flex:none} .mp-r{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain} .mp-t{flex:none;border-top:1px solid var(--ln);padding:6px 10px;font-size:var(--pq);font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mp-i{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:calc(var(--tq)*.66);padding:3px 10px;border:0;border-bottom:1px solid var(--ln);background:transparent;text-align:left;font-size:var(--pq);line-height:1.2} .mp-i i{width:14px;height:12px;border-radius:3px;border:1px solid var(--mt)} .mp-i b{font-variant-numeric:tabular-nums;text-align:right} .mp-i small{font-weight:400;color:var(--mt);font-size:inherit} .mp-i.on{background:var(--at);box-shadow:inset 3px 0 0 var(--ac)} div.mp-i{cursor:default}
+.leaflet-container .leaflet-control-attribution{font-size:var(--pp);color:#0F1B2D;background:rgba(255,255,255,.9)} .leaflet-container .leaflet-control-attribution a{color:#0A4FB0} .leaflet-container .leaflet-tooltip{font:600 max(12px,var(--pq))/1.3 var(--fonte);color:#0F1B2D;white-space:pre} .leaflet-container .leaflet-bar a{color:#0F1B2D;width:calc(var(--tq)*.75);height:calc(var(--tq)*.75);line-height:calc(var(--tq)*.72);font-size:calc(var(--tq)*.5)}
+.mp-rot{display:flex!important;align-items:center;justify-content:center;pointer-events:none!important} .mp-rot span{font:700 var(--pq)/1.15 var(--fonte);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:#0F1B2D} .mp-rot.esc span{color:#fff}
+.mp-pt{border-radius:99px;border:2px solid #fff;display:flex!important;align-items:center;justify-content:center;font:700 var(--pq)/1 var(--fonte);font-variant-numeric:tabular-nums;color:#0F1B2D;box-shadow:0 1px 4px rgba(15,27,45,.45)} .mp-pt.esc{color:#fff} .mp-loja{background:#fff;border:2px solid #A3221B;border-radius:99px;color:#A3221B;display:flex!important;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(15,27,45,.5)} .mp-loja svg{width:58%;height:58%}
+
 /* ===================== Entrada, avisos e sem conexão ===================== */
 #tela-login,#sem-conexao{height:100%;display:flex;align-items:center;justify-content:center;padding:var(--p)}
 .entrada{width:100%;max-width:calc(var(--fz)*25);max-height:100%;border-radius:calc(var(--raio) + 4px);padding:calc(var(--fz)*1.5);display:flex;flex-direction:column;gap:calc(var(--fz)*.85)} .entrada .logo{height:auto;margin:0;font-size:1.15em} .entrada p{margin:0;color:var(--mt);font-size:max(12px,.88em)} .entrada .btn{width:100%}
@@ -222,6 +256,15 @@ a{color:var(--ac)} svg{width:1.2em;height:1.2em;flex:none}
   .com-seg .ph{display:none} .logo{height:auto;min-height:28px;margin-bottom:0} .trilho{gap:2px;padding:6px;overflow:hidden} .nav-bt{min-height:40px} #camada{padding:10px} #toasts{bottom:12px} .j-cab{padding:8px 12px} .j-rod{padding:8px 12px} .j-rod .btn{min-height:40px}
 }
 .mais2{display:none}
+@media (max-width:699.98px){#app[data-tela=domfrancisco] .cab .sub{display:block;line-height:1.2} .faixa .fx{height:28px} .faixa{min-height:28px} .fx.on .fx-x{width:28px} .fx-l{flex-wrap:nowrap;overflow:hidden} .ac-c{padding:0 10px 6px}
+  .cheia>.j-corpo{padding:6px!important} .mp-m{grid-template-columns:minmax(0,1fr)} .mp-l{display:none} .mp-m.lista .mp-l{display:flex} .mp-m.lista .mp-q{display:none} .mp-op{gap:4px} .mp-op .graos{flex:1 0 100%} .mp-op .graos button{min-height:28px} .mp-op .btn{flex:1;padding:0 4px;min-height:32px;min-width:0} .mp-lg{padding:3px 6px;line-height:1.15}}
+@media (min-width:700px) and (max-width:1099.98px) and (min-height:600px){#app[data-tela=domfrancisco] .ln.s2.s4 .ls{-webkit-line-clamp:4}}
+@media (max-width:389.98px){#app[data-tela=domfrancisco] .cab .sub{white-space:normal;display:flex;align-items:center} #app[data-tela=domfrancisco] .cab .sub i{width:min-content} #app[data-tela=domfrancisco] .cab .sub .op-t{display:none}}
+@media (max-height:599.98px) and (min-width:700px){.bt-mp span{display:none} .filt .busca{flex:1 1 80px} .filt .seg-l .seg-p{min-width:148px} .filt .faixa{gap:4px} .filt .btn.todos{padding:0 10px} .filt .limpar{padding:0 2px} .filt .faixa{flex:3 1 190px}}
+@media (max-width:389.98px){#mp-faixa .fx-n{display:none} #mp-faixa{gap:4px} #mp-faixa .fx-l{gap:4px} #mp-faixa .btn{padding:0 7px} #mp-faixa .fx.on button:first-child{padding-left:7px} #mp-faixa button.fx{padding:0 6px}}
+@media (max-height:599.98px){.fx-l{flex-wrap:nowrap;overflow:hidden} .an-p .ah{min-height:30px} .ah .vira{height:28px;width:34px} .janela.cheia .j-cab{padding:6px 10px} .janela.cheia .j-cab .sub{display:none} .janela.cheia .j-rod{padding:5px 10px} .janela.cheia .j-rod .btn{min-height:34px}
+  .cheia>.j-corpo{padding:6px!important} .mp-m{grid-template-columns:minmax(0,1fr) minmax(0,230px)} .mp-op{flex-wrap:nowrap;gap:5px} .mp-op .graos button{padding:0 8px} .mp-lg{padding:3px 6px;line-height:1.1}}
+@media (max-height:599.98px) and (max-width:699.98px){.mp-m{grid-template-columns:minmax(0,1fr)} .seg-l .seg-p,.seg-l .bt-mp{height:36px;min-height:36px} #app[data-tela=domfrancisco] .principal{gap:6px} .mp-op{flex-wrap:wrap} .mp-lg{top:6px;bottom:auto;left:6px} .mp-av{top:34px}}
 @media (max-height:599.98px) and (max-width:699.98px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) var(--tq);gap:4px} .kpi:not(.fixo){display:none} .mais2{display:flex;height:var(--tq)} .kpi-bt{padding:0 5px;flex-flow:row wrap;align-content:center;justify-content:space-between;column-gap:2px} .kv{font-size:12px} .kl i{display:none} .ks{width:100%;white-space:normal;line-height:1.12} #toasts{bottom:calc(var(--barra-h) + 8px)}}
 @media (max-width:359.98px){.so-360{display:none!important} .cab-bts{gap:6px} .cab-bts .prim{padding:0 12px}}
 
@@ -269,7 +312,8 @@ a{color:var(--ac)} svg{width:1.2em;height:1.2em;flex:none}
     <header class="cab"><div><h1 class="corta" id="t-titulo"></h1><div class="sub" id="t-sub"></div></div><div class="cab-bts" id="t-acoes"></div></header>
     <section class="kpis" id="kpis" aria-label="Resumo"></section>
     <div class="filt" id="filt"><input class="busca vidro" type="search" id="busca" aria-label="Buscar nesta tela" autocomplete="off" enterkeyhint="search"><div class="chips-f" id="chips"></div><button type="button" class="btn limpar oculto" id="limpar" data-acao="limpar">Limpar</button><span class="cont" id="cont" aria-live="polite"></span></div>
-    <div class="seg-p vidro oculto" id="seg" role="group" aria-label="Escolher o painel"></div>
+    <div class="faixa oculto" id="faixa"></div>
+    <div class="seg-l oculto" id="seg-l"><div class="seg-p vidro" id="seg" role="group" aria-label="Escolher o painel"></div><button type="button" class="btn chip-f bt-mp oculto" id="bt-mp" data-acao="df-mapa"></button></div>
     <div class="paineis" id="paineis"></div>
   </main>
   <nav class="barra" id="nav-mobile" aria-label="Telas do painel"></nav>
@@ -489,12 +533,12 @@ function irPara(aba) {
   desenhar('tela');
 }
 const colunas = () => MQ.desk.matches ? 3 : MQ.cel.matches ? 1 : 2;
-const filtroAtivo = f => f.tipo === 'periodo' ? E.F[E.aba].preset !== f.pad : String(E.F[E.aba][f.ch] ?? '') !== String(f.pad);
+const filtroAtivo = f => f.tipo === 'periodo' ? E.F[E.aba][`${f.pre || ''}preset`] !== f.pad : String(E.F[E.aba][f.ch] ?? '') !== String(f.pad);
 function textoFiltro(f) {
   const v = E.F[E.aba];
   if (f.tipo === 'dia') return v.dia ? dataBR(v.dia).slice(0, 5) : 'hoje';
-  if (f.tipo === 'periodo' && v.preset === 'custom') return textoPeriodo(v.de, v.ate);
-  const o = f.ops().find(x => String(x[0]) === String(v[f.tipo === 'periodo' ? 'preset' : f.ch] ?? '')); return o ? o[1] : String(v[f.ch] || '');
+  const pre = f.pre || ''; if (f.tipo === 'periodo' && v[pre + 'preset'] === 'custom') return textoPeriodo(v[pre + 'de'], v[pre + 'ate']);
+  const o = f.ops().find(x => String(x[0]) === String(v[f.tipo === 'periodo' ? pre + 'preset' : f.ch] ?? '')); return o ? o[1] : String(v[f.ch] || '');
 }
 /* Situação das leituras de que um painel depende */
 function estadoDe(fontes) {
@@ -516,7 +560,7 @@ function ajustarLinhas(area) {
   const dois = uma.filter(x => x.cp), so = uma.filter(x => !x.cp && x.cs); dois.forEach(x => x.l.classList.add('t2')); so.forEach(x => x.l.classList.add('s2'));
   const tres = dois.filter(x => passa(x.p) || passa(x.s)), quatro = so.filter(x => passa(x.s)); tres.forEach(x => x.l.classList.replace('t2', 't3')); quatro.forEach(x => x.l.classList.add('s3')); const cinco = quatro.filter(x => passa(x.p) || passa(x.s)); cinco.forEach(x => x.l.classList.replace('s3', 's4'));
 }
-const alturaLinha = () => MQ.mini.matches ? 44 : Math.max(44, Math.round(parseFloat(getComputedStyle(document.body).fontSize) * 3.3));
+const alturaLinha = () => E.aba === 'domfrancisco' && innerWidth < 390 ? 58 : E.aba === 'domfrancisco' && !MQ.desk.matches && !MQ.cel.matches && !MQ.mini.matches ? 66 : MQ.mini.matches ? 44 : Math.max(44, Math.round(parseFloat(getComputedStyle(document.body).fontSize) * 3.3));
 
 function htmlKpi(k, n) {
   const mini = MQ.mini.matches && MQ.cel.matches;
@@ -530,34 +574,39 @@ function desenhar(anim = '') {
   const nLem = E.lembretes.filter(l => l.status === 'ativo' && diasAte(l.data_evento) === 0).length;
   $$('[data-cont="hoje"]').forEach(c => { c.textContent = nLem; c.title = 'Lembretes de hoje'; c.classList.toggle('oculto', !nLem); });
   $$('.nav-bt[data-aba]').forEach(b => { const on = b.dataset.aba === E.aba; b.classList.toggle('ativo', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  app.dataset.anim = '';
+  app.dataset.anim = ''; app.dataset.tela = E.aba;
   const d = E.desenho = T.dados();
   // sem leitura não há número nem apoio: a falha aparece como falha, nunca como zero
   d.kpis.forEach(k => { if (k.val === '-' || k.val === '…') { k.apoio = [k.val === '-' ? 'não foi possível ler' : 'carregando']; k.medidas = []; k.ligado = false; } });
   if (d.paineis.some(p => estadoDe(p.fontes).estado !== 'pronto')) d.cont = '';
   const defs = T.filtros().filter(x => !x.se || x.se());
   // cabeçalho
-  $('#t-titulo').textContent = cel && T.curto ? T.curto : T.nome; $('#t-sub').innerHTML = partes(T.sub());
+  $('#t-titulo').textContent = cel && T.curto ? T.curto : T.nome; $('#t-sub').innerHTML = partes(T.sub()) + (T.subAjuda || ''); $('#t-titulo').classList.toggle('sr', !!T.faixa && innerWidth < 390);   // em tela estreita o nome já está no menu; o lugar fica para a hora da atualização
   const p = T.principal, soCel = `<button type="button" class="redondo vidro so-360" data-acao="tema" aria-label="Trocar o tema">${ic('lua')}</button><button type="button" class="redondo vidro" data-acao="minha-conta" aria-label="Minha conta: tema, senha e sair">${ic('pessoa')}</button>`;
   $('#t-acoes').innerHTML = `${cel ? soCel : ''}<button type="button" class="${cel ? 'redondo vidro' : 'btn chip-f'}" data-acao="mais" aria-label="Mais ações">${cel ? ic('pontos') : 'Mais ações'}</button><button type="button" class="btn prim" data-acao="${p.acao}">${cel ? p.curto : p.rot}</button>`;
   // resumo
   $('#kpis').innerHTML = d.kpis.map(htmlKpi).join('') + '<button type="button" class="redondo vidro mais2" data-acao="resumo" aria-label="Ver o resumo inteiro">+2</button>';
   // filtros
-  const ativos = defs.filter(filtroAtivo), chip = x => `<button type="button" class="btn chip-f ${filtroAtivo(x) ? 'ativo' : ''}" data-acao="filtro" data-ch="${x.ch}">${esc(x.rot)}: ${esc(x.curto ? x.curto(f[x.ch], textoFiltro(x)) : textoFiltro(x))}</button>`;
+  const ativos = defs.filter(x => !x.ordem && filtroAtivo(x)), chip = x => `<button type="button" class="btn chip-f ${filtroAtivo(x) ? 'ativo' : ''}" data-acao="filtro" data-ch="${x.ch}">${esc(x.rot)}: ${esc(x.curto ? x.curto(f[x.ch], textoFiltro(x)) : textoFiltro(x))}</button>`;
   $('#busca').placeholder = 'Buscar'; $('#busca').title = `Buscar por ${T.busca}`; $('#busca').setAttribute('aria-label', `Buscar por ${T.busca}`);
-  $('#chips').innerHTML = (MQ.desk.matches ? defs.filter(x => !x.extra).map(chip).join('') : '') + '<button type="button" class="btn chip-f todos" data-acao="filtros"></button>';
-  $('#limpar').classList.toggle('oculto', !ativos.length && !f.busca); $('#cont').textContent = d.cont || '';
+  $('#chips').innerHTML = (MQ.desk.matches && !T.faixa ? defs.filter(x => !x.extra).map(chip).join('') : '') + '<button type="button" class="btn chip-f todos" data-acao="filtros"></button>';
+  $('#limpar').classList.toggle('oculto', !ativos.length && !f.busca); $('#limpar').textContent = T.faixa && !cel && !MQ.mini.matches ? 'Limpar filtros' : 'Limpar'; $('#cont').textContent = T.faixa ? '' : d.cont || ''; $('#cont').classList.toggle('oculto', !!T.faixa);
   // no computador, 1 botão por filtro; o que não couber fica em "Mais filtros", com a quantidade ligada
-  const todos = $('.todos'), rotular = () => { const vis = $$('#chips [data-ch]').map(b => b.dataset.ch), n = ativos.filter(x => !vis.includes(x.ch)).length; todos.textContent = vis.length ? `Mais filtros${n ? ` (${n})` : ''}` : `Filtros (${n})`; todos.classList.toggle('ativo', n > 0); todos.classList.toggle('oculto', vis.length === defs.length); };
+  const todos = $('.todos'), rotular = () => { const vis = $$('#chips [data-ch]').map(b => b.dataset.ch), n = ativos.filter(x => !vis.includes(x.ch)).length; if (T.faixa) { const k = ativos.length + (f.busca.trim() ? 1 : 0); todos.textContent = `Filtros (${k})`; todos.classList.toggle('ativo', k > 0); return; } todos.textContent = vis.length ? `Mais filtros${n ? ` (${n})` : ''}` : `Filtros (${n})`; todos.classList.toggle('ativo', n > 0); todos.classList.toggle('oculto', vis.length === defs.length); };
   rotular(); for (let b; $('#busca').offsetWidth < 150 && (b = $$('#chips [data-ch]').pop());) { b.remove(); rotular(); }
+  const segL = $('#seg-l'), faixaEl = $('#faixa'), dentro = !!T.segs && !cel;   // Dom Francisco: a troca de visão e, em tela baixa, os filtros ligados ficam na linha da busca
+  if (dentro !== (segL.parentElement === $('#filt'))) { if (dentro) $('#filt').prepend(segL); else $('#principal').insertBefore(segL, $('#paineis')); }
+  const junto = dentro && MQ.mini.matches; if (junto !== (faixaEl.parentElement === $('#filt'))) { if (junto) $('#filt').append(faixaEl); else $('#filt').after(faixaEl); }
+  faixaEl.classList.toggle('oculto', !T.faixa); $('#bt-mp').classList.toggle('oculto', !T.segs); $('#bt-mp').innerHTML = T.segs ? `${ic('pino')}<span>Mapa</span>` : ''; $('#bt-mp').setAttribute('aria-label', 'Mapa dos pedidos');
+  if (T.faixa) desenharFaixa(faixaEl, defs, d.cont); else faixaEl.innerHTML = '';
   $$('.kpi .ks').forEach(caber); caber($('#t-sub'));
   // painéis à vista
   const ps = d.paineis, cols = colunas(), temSeg = ps.length > cols, aba = Math.min(E.painel[E.aba] || 0, ps.length - 1), ini = temSeg ? Math.min(aba, ps.length - cols) : 0;
-  $('#seg').classList.toggle('oculto', !temSeg); app.classList.toggle('com-seg', temSeg);
-  $('#seg').innerHTML = temSeg ? ps.map((x, i) => { const on = i >= ini && i < ini + cols; return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-acao="painel" data-n="${i}">${cel && x.curto || x.rot}</button>`; }).join('') : '';
+  const segs = T.segs && T.segs(cel); segL.classList.toggle('oculto', !temSeg && !segs); app.classList.toggle('com-seg', temSeg || !!segs);
+  $('#seg').innerHTML = segs ? segs.map(([rot, on, dados]) => `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-acao="df-visao"${attrs(dados)}>${rot}</button>`).join('') : temSeg ? ps.map((x, i) => { const on = i >= ini && i < ini + cols; return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-acao="painel" data-n="${i}">${cel && x.curto || x.rot}</button>`; }).join('') : '';
   E.vista = ps.slice(ini, ini + cols);
   $('#paineis').innerHTML = E.vista.map(x => `<section class="painel vidro" aria-label="${x.rot}" data-painel="${x.ch}"><div class="ph"><h2>${x.rot}</h2><span></span></div>${x.aviso ? `<div class="p-aviso ${x.avisoTom || ''}">${x.aviso}</div>` : ''}<div class="corpo"></div><div class="pager"></div></section>`).join('');
-  E.vista.forEach(desenharPainel);
+  E.vista.forEach(desenharPainel); if (d.livre) d.livre($('#paineis'));
   if (anim) { app.dataset.anim = anim; if (!calmo()) $$('.kpi .kv').forEach(contarNumero); }
 }
 function desenharPainel(x) {
@@ -581,46 +630,64 @@ function desenharPainel(x) {
   ajustarLinhas(corpo);
 }
 function caberPe(pe) { for (let o; pe.scrollWidth > pe.clientWidth + 1 && (o = [...pe.querySelectorAll('.op-t')].pop());) o.remove(); }
+/* Faixa de filtros: cada filtro diz se está ligado sem abrir nada. Ligado: contorno, valor e "x". Desligado: neutro.
+   Em tela estreita só os ligados aparecem; o que não cabe vira "+N", que abre a janela de filtros. A mesma faixa serve à janela do mapa. */
+function desenharFaixa(el, defs, cont, comBusca = false) {
+  const f = E.F[E.aba], b = (f.busca || '').trim(), estreita = MQ.cel.matches || MQ.mini.matches, l = defs.filter(x => !x.ordem);
+  const on = (ch, rot, txt, breve = `${rot}: `) => `<span class="fx on"><button type="button" data-acao="${ch === 'busca' ? 'filtros' : 'filtro'}" data-ch="${ch}" title="${esc(`${rot}: ${txt}`)}" aria-label="${esc(`${rot}: ${txt}`)}">${esc(estreita ? breve : `${rot}: `)}${esc(txt)}</button><button type="button" class="fx-x" data-acao="tirar-filtro" data-ch="${ch}" aria-label="Tirar o filtro ${esc(rot)}">${ic('x')}</button></span>`;
+  const ligados = [...(b ? [on('busca', 'Busca', b)] : []), ...l.filter(filtroAtivo).map(x => on(x.ch, x.rot, textoFiltro(x), x.breve))], livres = estreita ? [] : l.filter(x => !filtroAtivo(x)).map(x => `<button type="button" class="fx" data-acao="filtro" data-ch="${x.ch}" title="Filtro desligado">${esc(x.rot)}${x.inativo ? `: ${x.inativo}` : ''}</button>`);
+  const n = ligados.length, geral = comBusca ? `<button type="button" class="btn chip-f mini ${n ? 'ativo' : ''}" data-acao="filtros">Filtros (${n})</button>` : '';
+  el.innerHTML = `${geral}<div class="fx-l">${ligados.join('')}${livres.join('')}${n ? '' : estreita ? '<span class="fx-0">Nenhum filtro ligado</span>' : ''}</div>${comBusca && n && !estreita ? '<button type="button" class="btn limpar" data-acao="limpar">Limpar filtros</button>' : ''}<span class="fx-n" aria-live="polite">${esc(cont || '')}</span>`;
+  const cx = $('.fx-l', el), passa = () => cx.scrollWidth > cx.clientWidth + 1 || cx.scrollHeight > cx.clientHeight + 1;
+  let fora = 0; const mais = document.createElement('button'); mais.type = 'button'; mais.className = 'fx'; mais.dataset.acao = 'filtros';
+  const itens = [...cx.children]; while (passa() && itens.length > 1) { itens.pop().remove(); fora++; mais.textContent = `+${fora}`; mais.setAttribute('aria-label', `Mais ${fora} filtros`); cx.append(mais); }
+  if (passa() && !n) cx.innerHTML = '';   // "Filtros (0)", ao lado, já diz
+  if (passa()) itens.forEach(x => { x.style.flex = '0 1 auto'; x.style.minWidth = '0'; });
+}
 /* Depois de gravar ou de ler o banco: refaz a tela e a janela aberta */
 function conteudoAtual() { desenhar(); refazerJanela(); }
-let tResize; const redimensionar = () => { clearTimeout(tResize); tResize = setTimeout(() => desenhar(), 120); };
+let tResize; const redimensionar = () => { clearTimeout(tResize); tResize = setTimeout(() => { desenhar(); if (topoJanela('mapa')) refazerJanela(); }, 120); };
 window.addEventListener('resize', redimensionar); Object.values(MQ).forEach(m => m.addEventListener('change', redimensionar));
 
 /* ============================== Filtros ============================== */
 async function aplicarFiltro(ch, valor) {
   const t = E.aba, f = E.F[t];
-  if (ch === 'preset') { f.preset = valor; if (valor !== 'custom') [f.de, f.ate] = intervaloPreset(valor); }
-  else if (ch === 'de' || ch === 'ate') { f[ch] = valor; if (f.de && f.ate && f.ate < f.de) f[ch === 'de' ? 'ate' : 'de'] = valor; if (f.de || f.ate) f.preset = 'custom'; else { f.preset = FILTROS_PADRAO[t].preset; [f.de, f.ate] = intervaloPreset(f.preset); } }
+  const [, pre = '', qual] = /^(ag_)?(preset|de|ate)$/.exec(ch) || [], P = pre + 'preset', D = pre + 'de', A = pre + 'ate', dias = !pre && TELAS[t].intervalo || intervaloPreset;
+  if (qual === 'preset') { f[P] = valor; if (valor !== 'custom') [f[D], f[A]] = dias(valor); }
+  else if (qual) { f[ch] = valor; if (f[D] && f[A] && f[A] < f[D]) f[ch === D ? A : D] = valor; if (f[D] || f[A]) f[P] = 'custom'; else { f[P] = (FILTROS_PADRAO[t] || {preset: ''}).preset; [f[D], f[A]] = dias(f[P]); } }
   else f[ch] = valor;
   if (TELAS[t].aoFiltrar) TELAS[t].aoFiltrar(ch, valor, f);
   for (const k in E.ini) if (k.startsWith(t + '.')) delete E.ini[k];
   desenhar();
+  if (topoJanela('mapa')) refazerJanela();
   if (t === 'hoje') { const desde = lembretesDesde(); if (desde && E.carregadoDesde && desde < E.carregadoDesde) { await carregarTudo(); desenhar(); } }
   if (t === 'admin') await buscarLog();
 }
-function limparFiltros() { const t = E.aba, ordem = E.F[t].ordem, dir = E.F[t].dir; E.F[t] = t === 'domfrancisco' ? {...DF_FILTROS, ordem, dir} : filtrosNovos(t); if (t === 'viagens') E.F[t].ordem = ordem; $('#busca').value = ''; for (const k in E.ini) if (k.startsWith(t + '.')) delete E.ini[k]; if (t === 'hoje') E.agDia = hojeISO(); desenhar(); if (t === 'admin') buscarLog(); }
+function limparFiltros() { const t = E.aba, ordem = E.F[t].ordem, dir = E.F[t].dir; E.F[t] = t === 'domfrancisco' ? {...DF_FILTROS, ordem, dir} : filtrosNovos(t); if (t === 'viagens') E.F[t].ordem = ordem; $('#busca').value = ''; for (const k in E.ini) if (k.startsWith(t + '.')) delete E.ini[k]; if (t === 'hoje') E.agDia = hojeISO(); desenhar(); if (topoJanela('mapa')) refazerJanela(); if (t === 'admin') buscarLog(); }
+function tirarFiltro(ch) { const x = defsFiltro().find(y => y.ch === ch); if (ch === 'busca') $('#busca').value = ''; aplicarFiltro(ch === 'busca' ? 'busca' : x.tipo === 'periodo' ? `${x.pre || ''}preset` : ch, ch === 'busca' ? '' : x.pad); if (topoJanela('filtros-df')) janelaFiltros(); }
 let tBusca;
 $('#busca').addEventListener('input', ev => { clearTimeout(tBusca); const t = E.aba, v = ev.target.value; tBusca = setTimeout(() => { if (E.aba === t) aplicarFiltro('busca', v); }, t === 'admin' ? 400 : 160); });
 const defsFiltro = () => TELAS[E.aba].filtros().filter(x => !x.se || x.se());
 function janelaFiltros() {
+  if (TELAS[E.aba].janelaFiltros) return TELAS[E.aba].janelaFiltros();
   abrirJanela({chave: 'filtros', titulo: 'Filtros', sub: TELAS[E.aba].nome, larg: 460, refazer: janelaFiltros,
     corpo: `<div class="ops">${defsFiltro().map(x => `<button type="button" class="op ${filtroAtivo(x) ? 'on' : ''}" data-acao="filtro" data-ch="${x.ch}"><span>${esc(x.rot)}</span><span>${esc(textoFiltro(x))}</span></button>`).join('')}</div>`,
     rodape: '<button type="button" class="btn esq" data-acao="limpar-janela">Limpar</button>'});
 }
 function janelaFiltro(ch) {
   const x = defsFiltro().find(y => y.ch === ch); if (!x) return;
-  const f = E.F[E.aba], campo = x.tipo === 'periodo' ? 'preset' : ch, ops = x.ops ? x.ops() : []; let g = null;
-  const datas = x.tipo === 'periodo' ? `<div class="grade-form" data-filtro="${E.aba}"><label class="campo"><span>De</span><input class="ent" type="date" data-f="de" value="${esc(f.de)}"></label><label class="campo"><span>Até</span><input class="ent" type="date" data-f="ate" value="${esc(f.ate)}"></label></div>`
+  const f = E.F[E.aba], pre = x.pre || '', campo = x.tipo === 'periodo' ? pre + 'preset' : ch, lim = x.limites ? x.limites() : [], faixa = lim.length ? ` min="${lim[0]}" max="${lim[1]}"` : '', ops = x.ops ? x.ops() : []; let g = null;
+  const datas = x.tipo === 'periodo' ? `<div class="grade-form" data-filtro="${E.aba}"><label class="campo"><span>De</span><input class="ent" type="date" data-f="${pre}de" value="${esc(f[pre + 'de'])}"${faixa}></label><label class="campo"><span>Até</span><input class="ent" type="date" data-f="${pre}ate" value="${esc(f[pre + 'ate'])}"${faixa}></label></div>`
     : x.tipo === 'dia' ? `<label class="campo" data-filtro="hoje"><span>Escolher a data</span><input class="ent" type="date" data-f="dia" value="${esc(f.dia || hojeISO())}"></label>` : '';
   abrirJanela({chave: 'filtro', titulo: x.rot, sub: `Filtro de ${TELAS[E.aba].nome}`, larg: 460, refazer: () => janelaFiltro(ch),
     corpo: `${datas}${ops.length > 14 ? '<input class="ent" type="search" id="op-busca" placeholder="Procurar na lista" aria-label="Procurar na lista">' : ''}
       <div class="ops" data-opcoes="${ch}">${ops.map(([v, r, n, grupo]) => { const on = String(f[campo] ?? '') === String(v), cab = grupo && grupo !== g ? `<div class="g">${esc(grupo)}</div>` : ''; g = grupo; return `${cab}<button type="button" class="op ${on ? 'on' : ''}" aria-pressed="${on}" data-acao="escolher" data-ch="${campo}" data-v="${esc(v)}"><span>${esc(r)}</span><span>${typeof n === 'string' ? n : n != null ? num(n) : on ? 'escolhido' : ''}</span></button>`; }).join('')}</div>`,
     aoAbrir: j => { const b = j.querySelector('#op-busca'); if (b) b.addEventListener('input', () => { const q = normal(b.value); j.querySelectorAll('.op').forEach(o => o.classList.toggle('oculto', !normal(o.textContent).includes(q))); j.querySelectorAll('.g').forEach(o => o.classList.toggle('oculto', !!q)); }); }});
 }
-document.addEventListener('change', ev => { const el = ev.target.closest('#camada [data-f]'); if (!el) return; if (el.dataset.f === 'dia') irDiaAgenda(el.value || hojeISO()); else aplicarFiltro(el.dataset.f, el.value); });
+document.addEventListener('change', ev => { const el = ev.target.closest('#camada [data-f]'); if (!el) return; if (el.dataset.f === 'dia') irDiaAgenda(el.value || hojeISO()); else { if (el.dataset.f === 'busca') $('#busca').value = el.value; aplicarFiltro(el.dataset.f, el.value); if (topoJanela('filtros-df')) janelaFiltros(); } });
 /* Filtros ligados na tela, para o nome do arquivo. */
 function filtrosDaTela(chs) {
-  const f = E.F[E.aba], l = defsFiltro().filter(x => !x.tipo && chs.includes(x.ch) && f[x.ch]).map(x => textoFiltro(x));
+  const f = E.F[E.aba], l = defsFiltro().filter(x => !x.tipo && !x.ordem && chs.includes(x.ch) && f[x.ch]).map(x => textoFiltro(x));
   return [...l, chs.includes('periodo') && textoPeriodo(f.de, f.ate), (f.busca || '').trim() && `busca ${f.busca.trim()}`];
 }
 function janelaMais() {
@@ -645,9 +712,9 @@ document.addEventListener('click', ev => {
    Uma por vez, no centro. Abrir outra troca o conteúdo e guarda a anterior para o "Voltar".
    chave igual à da janela aberta: troca no lugar (abas, dia seguinte). refazer: monta de novo com o dado novo. */
 const PILHA = [];
-function abrirJanela({chave = '', titulo, sub = '', corpo, rodape = '', larg = 640, aoAbrir, refazer = null, resolver = null}) {
+function abrirJanela({chave = '', titulo, sub = '', corpo, rodape = '', larg = 640, aoAbrir, refazer = null, resolver = null, classe = ''}) {
   const cam = $('#camada'), atual = PILHA[PILHA.length - 1], mesma = atual && chave && atual.chave === chave, nova = !atual;
-  const s = document.createElement('section'); s.className = 'janela'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', titulo); s.style.setProperty('--larg', larg); s.tabIndex = -1;
+  const s = document.createElement('section'); s.className = `janela ${classe}`; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', titulo); s.style.setProperty('--larg', larg); s.tabIndex = -1;
   const rolagem = mesma ? $('.j-corpo', atual.el).scrollTop : 0;
   if (nova) { E.foco = document.activeElement; cam.innerHTML = '<button type="button" class="fundo" data-acao="fechar" aria-label="Fechar a janela" tabindex="-1"></button>'; }
   if (atual) atual.el.remove();
@@ -662,6 +729,7 @@ function abrirJanela({chave = '', titulo, sub = '', corpo, rodape = '', larg = 6
   const campo = matchMedia('(pointer:fine)').matches && s.querySelector('.j-corpo input:not([type=hidden]):not([disabled]):not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=file]), .j-corpo textarea');
   (campo || s).focus({preventScroll: true});
 }
+const topoJanela = chave => PILHA.length > 0 && PILHA[PILHA.length - 1].chave === chave;
 function fecharJanela() {
   if (!PILHA.length) return;
   PILHA.splice(0).forEach(p => p.resolver && p.resolver(false));
@@ -681,7 +749,7 @@ function fecharTudo() { $('#camada').innerHTML = ''; $('#camada').className = ''
 function concluirJanela() { if (PILHA.length > 1) voltarJanela(); else fecharJanela(); }
 /* Monta de novo a janela aberta. O que a pessoa já digitou e não salvou continua no formulário; o que o banco mudou (situação, avaliação) vem novo. */
 function refazerJanela() {
-  const p = PILHA[PILHA.length - 1]; if (!p || !p.refazer || p.chave === 'filtros' || p.chave === 'filtro') return;
+  const p = PILHA[PILHA.length - 1]; if (!p || !p.refazer || ['filtros', 'filtro', 'filtros-df'].includes(p.chave)) return;
   const campos = () => $$('#camada form [name]').filter(e => !['status', 'avaliacao', 'contratado'].includes(e.name)), foco = document.activeElement && document.activeElement.name;
   const antes = campos().map(e => [e.name, e.type === 'radio' || e.type === 'checkbox' ? e.value : null, e.checked, e.value]);
   p.refazer();
@@ -1872,7 +1940,7 @@ const XLS_LARG = {dia: 12, hora: 20, quando: 17, valor: 16};
 const xlsSemHora = v => v instanceof Date && !(v.getUTCHours() || v.getUTCMinutes() || v.getUTCSeconds());
 function colunasDe(defs, linhas, internos = []) {
   const ja = new Set([...defs.map(d => d[1]), ...internos]), novos = new Set(linhas.flatMap(x => Object.keys(x)));
-  return [...defs, ...[...novos].filter(k => k[0] !== '_' && !ja.has(k)).map(k => [k, k])].map(([r, k, t, f]) => [r, x => f ? f(x[k], x) : x[k], t]);
+  return [...defs, ...[...novos].filter(k => k[0] !== '_' && !ja.has(k)).map(k => [k, k])].map(([r, k, t, f, vazio]) => [r, x => f ? f(x[k], x) : x[k], t, vazio]);
 }
 const textoItem = o => o && typeof o === 'object' ? Object.entries(o).filter(([, x]) => x != null && x !== '').map(([k, x]) => `${rotuloItem(k)}: ${textoValor(x)}`).join(', ') : String(o ?? '');
 const textoValor = v => v == null ? '' : v === true ? 'Sim' : v === false ? 'Não' : typeof v === 'number' ? String(v).replace('.', ',') : Array.isArray(v) ? v.map(textoItem).join(' | ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
@@ -1895,8 +1963,10 @@ function matriz(cols, linhas, valor) {
   return {todas, vals: vals.map(l => todas.map(({i, p}) => l[i][p] ?? null))};
 }
 /* Uma aba. Texto entra sempre como texto, nunca como fórmula. */
-function xlsAba(wb, nome, cols, linhas) {
+function xlsAba(wb, nome, cols, linhas, semVazio = '') {
   const {todas, vals} = matriz(cols, linhas, xlsValor);
+  // semVazio: célula sem dado leva o motivo (o da coluna ou este), nunca fica em branco
+  if (semVazio) vals.forEach((l, r) => l.forEach((v, k) => { if (v == null) l[k] = todas[k].p ? 'sem continuação' : (cols[todas[k].i][3] || (() => semVazio))(linhas[r]); }));
   const ws = wb.addWorksheet(nome, {views: [{state: 'frozen', ySplit: 1}]});
   ws.columns = todas.map(({h, t}) => ({header: h, style: {numFmt: XLS_FMT[t] || '@', alignment: {vertical: 'top'}}}));
   vals.forEach(l => ws.addRow(l));
@@ -2051,16 +2121,21 @@ function exportarLembretes() {
    o id aqui só esconde o menu e evita a consulta. Os pedidos ficam só na memória da página e saem dela
    ao sair ou trocar de conta. Quem atualiza é a rotina do banco, a cada 15 minutos, e o atalho "Adriana Dom Francisco". */
 IC.sacola = '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>';
-const DF_FILTROS = {busca: '', tipo: '', situacao: '', forma: '', pgto: '', preset: '', de: '', ate: '', ordem: 'agendado', dir: 'desc'};
+// período (preset, de, ate): o dia em que o pedido foi feito. ag_: a data agendada
+const DF_FILTROS = {busca: '', tipo: '', situacao: '', forma: '', pgto: '', categoria: '', preset: '', de: '', ate: '', ag_preset: '', ag_de: '', ag_ate: '', ordem: 'agendado', dir: 'desc'};
 E.F.domfrancisco = {...DF_FILTROS};
 const DF_ATRASO_MS = 3600000;   // sem atualização com sucesso há mais de 1 hora: a tela avisa
-const DF = {pedidos: null, ultima: null, falha: null, atrasada: false, lidoEm: 0, vez: 0};
-const DF_COLUNAS = 'id,numero_pedido,tipo,situacao,loja,endereco_entrega,data_agendada,hora_agendada,forma_pagamento,situacao_pagamento,troco_para,enviar_maquininha,observacao,subtotal,taxa_entrega,total,itens,feito_em,cpf_nota,cliente_origem_id,cliente_nome,cliente_telefone,cliente_email,cliente_cpf,cliente_bairro,cliente_cep,cliente_endereco,cliente_cadastrado_em,presente_na_origem,sumiu_em';
+const DF_RELER_MS = 300000;     // com a tela aberta, relê o banco a cada 5 minutos
+const DF_VAZIO = {pedidos: null, categorias: [], primeiro: '', ultimo: '', ultima: null, falha: null, atrasada: false, semNumero: false, lidoEm: 0, visao: 'analise', grao: '', bloco: 0, foto: ''};
+const DF = {...DF_VAZIO, cardapio: new Map(), vez: 0};
+const DF_COLUNAS = 'id,numero_painel,numero_pedido,tipo,situacao,loja,endereco_entrega,data_agendada,hora_agendada,forma_pagamento,situacao_pagamento,troco_para,enviar_maquininha,observacao,subtotal,taxa_entrega,total,itens,feito_em,cpf_nota,cliente_origem_id,cliente_nome,cliente_telefone,cliente_email,cliente_cpf,cliente_bairro,cliente_cep,cliente_endereco,cliente_cadastrado_em,presente_na_origem,sumiu_em';
 const DF_TIPO = {retirada: 'Retirada', entrega: 'Entrega'};
 const DF_SIT = {pendente: ['Pendente', 'alerta'], confirmado: ['Confirmado', 'marca'], pronto: ['Pronto', ''], entregue: ['Entregue', 'ok'], cancelado: ['Cancelado', 'erro']};
 const DF_FORMA = {cartao: 'Cartão', pix: 'Pix', dinheiro: 'Dinheiro'};
 const DF_PGTO = {pendente: 'Pendente', link_enviado: 'Link enviado', chave_enviada: 'Chave enviada', pago: 'Pago'};
-const DF_PERIODOS = [['', 'Todas as datas'], ['hoje', 'Hoje'], ['7', 'Próximos 7 dias'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['mes-ant', 'Mês passado'], ['ano', 'Este ano']];
+const DF_PERIODOS = [['', 'Todo o período'], ['hoje', 'Hoje'], ['d7', 'Últimos 7 dias'], ['d30', 'Últimos 30 dias'], ['mes', 'Este mês'], ['mes-ant', 'Mês passado'], ['ano', 'Este ano']];
+const DF_AGENDADO = [['', 'Todas as datas'], ['hoje', 'Hoje'], ['7', 'Próximos 7 dias'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['mes-ant', 'Mês passado'], ['ano', 'Este ano']];
+const DF_SEM_NUMERO = 'não informado pela loja';
 const DF_FORA = 'Não está mais na origem';
 const dfTexto = v => { const s = String(v ?? '').replace(/[_-]+/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1) : ''; };
 const dfSit = p => (DF_SIT[p.situacao] || [dfTexto(p.situacao)])[0], dfForma = p => DF_FORMA[p.forma_pagamento] || dfTexto(p.forma_pagamento);
@@ -2080,110 +2155,427 @@ const ehAdriana = () => !!E.eu && E.eu.id === ID_ADRIANA;
 
 /* Tira os pedidos da memória e da página. */
 function limparDomFrancisco() {
-  Object.assign(DF, {pedidos: null, ultima: null, falha: null, atrasada: false, lidoEm: 0, vez: DF.vez + 1}); delete E.fonte.domfrancisco;
+  Object.assign(DF, {...DF_VAZIO, cardapio: new Map(), vez: DF.vez + 1}); delete E.fonte.domfrancisco; if (MP.map) MP.map.remove(); Object.assign(MP, MP_NOVO);
   E.F.domfrancisco = {...DF_FILTROS};
   if (E.aba === 'domfrancisco') { E.aba = 'hoje'; $('#paineis').innerHTML = $('#kpis').innerHTML = ''; fecharJanela(); if (E.eu) desenhar(); }
 }
 sb.auth.onAuthStateChange((ev, s) => { if (!s || !s.user || s.user.id !== ID_ADRIANA) limparDomFrancisco(); });
 
-async function dfCarregar() {
+/* Categoria do item pedido, pelo nome do prato no cardápio guardado */
+const dfCategoria = i => DF.cardapio.size ? DF.cardapio.get(dfNomePrato(i.name)) || DF_SEM_CARDAPIO : 'Cardápio não lido';
+/* silencioso: a releitura de 5 em 5 minutos. Só redesenha se algo mudou e não mostra "carregando". */
+async function dfCarregar(silencioso = false) {
   if (!ehAdriana()) return;
-  const vez = ++DF.vez; DF.lidoEm = Date.now(); if (E.aba === 'domfrancisco') desenhar();
+  const vez = ++DF.vez; DF.lidoEm = Date.now(); if (E.aba === 'domfrancisco' && !silencioso) desenhar();
+  let mudou = true;
   try {
     await ler('domfrancisco', async () => {
       const exec = f => q(f(sb.from('dom_francisco_execucoes').select('id,status,finalizado_em,iniciado_em,mensagem')).order('id', {ascending: false}).limit(1));
-      const [ok, fim, l] = await Promise.all([exec(x => x.eq('status', 'ok')), exec(x => x.neq('status', 'executando')), lerEmBlocos('dom_francisco_pedidos', {nome: 'pedidos', colunas: DF_COLUNAS})]);
+      const lerPedidos = colunas => lerEmBlocos('dom_francisco_pedidos', {nome: 'pedidos', colunas}); let semNumero = false;
+      const pedidos = () => lerPedidos(DF_COLUNAS).catch(e => { if (e.code !== '42703' && !/numero_painel/.test(e.message || '')) throw e; semNumero = true; return lerPedidos(DF_COLUNAS.replace('numero_painel,', '')); });   // banco ainda sem o script 14
+      // sem o cardápio a tela continua: só a categoria do prato fica sem resposta
+      const menu = (t, c) => lerEmBlocos(t, {colunas: c}).catch(() => null);
+      const [ok, fim, l, cats, pratos] = await Promise.all([exec(x => x.eq('status', 'ok')), exec(x => x.neq('status', 'executando')), pedidos(), menu('dom_francisco_cardapio_categorias', 'id,nome,ordem,presente_na_origem'), menu('dom_francisco_cardapio_itens', 'id,nome,categoria_origem_id,presente_na_origem')]);
       if (vez !== DF.vez || !ehAdriana()) return;       // saiu, trocou de conta ou pediu outra leitura
+      const foto = JSON.stringify([l, ok, fim, cats, pratos, semNumero]); mudou = foto !== DF.foto; DF.foto = foto; if (!mudou) return;
+      if (cats && pratos) { const nome = new Map(cats.map(c => [c.id, c.nome])); DF.categorias = cats.filter(c => c.presente_na_origem).sort((a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity)).map(c => c.nome); DF.cardapio = new Map(pratos.filter(i => i.presente_na_origem).map(i => [dfNomePrato(i.nome), nome.get(i.categoria_origem_id) || 'Sem categoria'])); }
       l.forEach(p => {
+        const o = dfPartes(p.feito_em); p._dia = `${o.year}-${o.month}-${o.day}`; p._hora = Number(o.hour); p._cats = new Set((p.itens || []).map(dfCategoria));
         p._quando = p.data_agendada ? `${p.data_agendada} ${p.hora_agendada || ''}` : '';
-        p._busca = normal([p.numero_pedido, p.cliente_nome, p.cliente_telefone, String(p.cliente_telefone || '').replace(/\D/g, ''), ...(p.itens || []).map(i => i.name)].join(' '));
+        p._busca = normal([p.numero_painel, p.numero_pedido, p.cliente_nome, p.cliente_telefone, String(p.cliente_telefone || '').replace(/\D/g, ''), ...(p.itens || []).map(i => i.name)].join(' '));
       });
-      Object.assign(DF, {pedidos: l, ultima: ok[0] || null, falha: fim[0] && fim[0].status === 'erro' ? fim[0] : null});
-      DF.atrasada = DF.ultima ? Date.now() - new Date(DF.ultima.finalizado_em) > DF_ATRASO_MS : !!DF.falha;   // medido na hora da leitura
+      const dias = l.map(p => p._dia).sort();
+      Object.assign(DF, {pedidos: l, semNumero, primeiro: dias[0] || '', ultimo: dias[dias.length - 1] || '', ultima: ok[0] || null, falha: fim[0] && fim[0].status === 'erro' ? fim[0] : null});
     });
-  } catch (e) { if (E.fonte.domfrancisco.estado === 'negado') DF.pedidos = null; }
-  if (E.aba === 'domfrancisco') desenhar();
+    DF.atrasada = DF.ultima ? Date.now() - new Date(DF.ultima.finalizado_em) > DF_ATRASO_MS : !!DF.falha;   // medido na hora da leitura
+  } catch (e) { if (E.fonte.domfrancisco.estado === 'negado') DF.pedidos = null; mudou = true; }
+  if (E.aba !== 'domfrancisco' || vez !== DF.vez || (silencioso && !mudou)) return;
+  const a = document.activeElement, id = a && $('#raiz').contains(a) && a.dataset.acao ? `[data-acao="${a.dataset.acao}"]${['ch', 'v', 'id'].map(k => a.dataset[k] == null ? '' : `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('')}` : '';
+  desenhar(); if (topoJanela('mapa')) refazerJanela(); if (id && !PILHA.length) { const n = $(id, $('#raiz')); if (n) n.focus({preventScroll: true}); }
 }
+const dfReler = () => { if (E.aba === 'domfrancisco' && !document.hidden && DF.pedidos && Date.now() - DF.lidoEm >= DF_RELER_MS - 1000) dfCarregar(true); };
+setInterval(dfReler, 60000); document.addEventListener('visibilitychange', dfReler);
 
-const DF_VALOR = {numero: p => p.numero_pedido, tipo: p => DF_TIPO[p.tipo], situacao: dfSit, agendado: p => p._quando, cliente: p => p.cliente_nome, telefone: p => p.cliente_telefone, itens: dfItens, total: p => p.total, pagamento: p => `${dfForma(p)} ${dfPgto(p)}`};
+/* ---------- filtros ---------- */
+/* Dia e hora do pedido no horário de Brasília. O período da análise vai do 1º dia com pedido até hoje. */
+const dfHoje = () => { const o = dfPartes(Date.now()); return `${o.year}-${o.month}-${o.day}`; };
+const dfLimites = () => { const h = dfHoje(); return [DF.primeiro || h, DF.ultimo > h ? DF.ultimo : h]; };
+function dfIntervalo(p) {
+  const h = dfHoje(), mes = `${h.slice(0, 8)}01`, fimAnt = somaDias(mes, -1), ini = dfLimites()[0];
+  const r = {hoje: [h, h], d7: [somaDias(h, -6), h], d30: [somaDias(h, -29), h], mes: [mes, h], 'mes-ant': [`${fimAnt.slice(0, 8)}01`, fimAnt], ano: [`${h.slice(0, 4)}-01-01`, h]}[p];
+  return r ? [r[0] < ini ? ini : r[0], r[1]] : ['', ''];
+}
+const DF_VALOR = {painel: p => p.numero_painel, numero: p => p.numero_pedido, tipo: p => DF_TIPO[p.tipo], situacao: dfSit, agendado: p => p._quando, feito: p => p.feito_em, cliente: p => p.cliente_nome, telefone: p => p.cliente_telefone, itens: dfItens, total: p => p.total, pagamento: p => `${dfForma(p)} ${dfPgto(p)}`};
 function dfFiltrados() {
   const f = E.F.domfrancisco, termos = normal(f.busca).split(/\s+/).filter(Boolean), v = DF_VALOR[f.ordem], s = f.dir === 'asc' ? 1 : -1;
   const dig = f.busca.replace(/[\s().+-]/g, ''), fone = /^\d{3,}$/.test(dig) ? dig : '';   // telefone digitado com espaço ou traço
   const vazio = x => x == null || x === '';
   return (DF.pedidos || []).filter(p => (!f.tipo || p.tipo === f.tipo) && (!f.situacao || p.situacao === f.situacao) && (!f.forma || p.forma_pagamento === f.forma) && (!f.pgto || dfPgtoCod(p) === f.pgto)
-      && (!f.de || (p.data_agendada && p.data_agendada >= f.de)) && (!f.ate || (p.data_agendada && p.data_agendada <= f.ate))
+      && (!f.categoria || p._cats.has(f.categoria)) && (!f.de || p._dia >= f.de) && (!f.ate || p._dia <= f.ate)
+      && (!f.ag_de || (p.data_agendada && p.data_agendada >= f.ag_de)) && (!f.ag_ate || (p.data_agendada && p.data_agendada <= f.ag_ate))
       && ((fone && p._busca.includes(fone)) || termos.every(t => p._busca.includes(t))))
     .sort((a, b) => { const x = v(a), y = v(b); if (vazio(x) || vazio(y)) return vazio(x) - vazio(y) || (a.id < b.id ? -1 : 1);
-      return s * (f.ordem === 'total' ? x - y : String(x).localeCompare(String(y), 'pt', {numeric: true})) || (a.id < b.id ? -1 : 1); });
+      return s * (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'pt', {numeric: true})) || (a.id < b.id ? -1 : 1); });
 }
 const dfPresentes = (campo, mapa) => { const h = new Set((DF.pedidos || []).map(campo).filter(Boolean)); return [...Object.keys(mapa).filter(k => h.has(k)), ...[...h].filter(k => !mapa[k]).sort()]; };
+/* filtros ligados, em texto: nome do arquivo e cabeçalho da aba Análise */
 function dfEtiquetas() {
-  const f = E.F.domfrancisco, l = [];   // filtros ligados, para o nome do arquivo
-  if (f.busca.trim()) l.push(['busca', `Busca: ${f.busca.trim()}`, '']);
-  if (f.tipo) l.push(['tipo', `Tipo: ${DF_TIPO[f.tipo]}`, 'tipo']);
-  if (f.situacao) l.push(['situacao', `Situação: ${dfSit(f)}`, 'situacao']);
-  if (f.forma) l.push(['forma', `Forma: ${dfForma({forma_pagamento: f.forma})}`, 'pagamento']);
-  if (f.pgto) l.push(['pgto', `Pagamento: ${dfPgto({situacao_pagamento: f.pgto})}`, 'pagamento']);
-  if (f.de || f.ate) l.push(['preset', `Agendado: ${f.preset === 'custom' ? textoPeriodo(f.de, f.ate) : (DF_PERIODOS.find(x => x[0] === f.preset) || ['', ''])[1].toLowerCase()}`, 'periodo']);
-  return l;
+  const f = E.F.domfrancisco, l = TELAS.domfrancisco.filtros().filter(x => !x.ordem && filtroAtivo(x)).map(x => `${x.rot}: ${textoFiltro(x)}`);
+  return [...(f.busca.trim() ? [`Busca: ${f.busca.trim()}`] : []), ...l];
 }
-/* A tela: 2 listas (retiradas e entregas) com os mesmos filtros */
-const DF_ORDEM = [['agendado', 'Data agendada', 'mais antiga primeiro', 'mais nova primeiro'], ['numero', 'Nº do pedido', 'crescente', 'decrescente'], ['cliente', 'Cliente', 'de A a Z', 'de Z a A'], ['total', 'Total', 'menor primeiro', 'maior primeiro'], ['tipo', 'Tipo', 'de A a Z', 'de Z a A'], ['situacao', 'Situação', 'de A a Z', 'de Z a A'], ['telefone', 'Telefone', 'crescente', 'decrescente'], ['itens', 'Itens', 'de A a Z', 'de Z a A'], ['pagamento', 'Pagamento', 'de A a Z', 'de Z a A']];
+const DF_ORDEM = [['agendado', 'Data agendada', 'mais antiga primeiro', 'mais nova primeiro'], ['painel', 'Número do pedido', 'crescente', 'decrescente'], ['numero', 'Nº na loja', 'crescente', 'decrescente'], ['feito', 'Data em que foi feito', 'mais antiga primeiro', 'mais nova primeiro'], ['cliente', 'Cliente', 'de A a Z', 'de Z a A'], ['total', 'Total', 'menor primeiro', 'maior primeiro'], ['tipo', 'Tipo', 'de A a Z', 'de Z a A'], ['situacao', 'Situação', 'de A a Z', 'de Z a A'], ['telefone', 'Telefone', 'crescente', 'decrescente'], ['itens', 'Itens', 'de A a Z', 'de Z a A'], ['pagamento', 'Pagamento', 'de A a Z', 'de Z a A']];
 const dfConta = (l, f) => { const c = {}; l.forEach(p => { const k = f(p); c[k] = (c[k] || 0) + 1; }); return c; };
-function linhaPedido(p) {
-  const s = DF_SIT[p.situacao] || [dfTexto(p.situacao), ''];
-  return {m: p.data_agendada ? diaBR(p.data_agendada) : 'sem data', p: p.numero_pedido ? `Pedido ${p.numero_pedido}` : 'Sem número', v: p.total == null ? '-' : moeda(p.total), sec: p.cliente_nome || 'cliente sem nome', e: p.presente_na_origem ? [s[0] || '-', ST_TOM[s[1]] || ''] : ['Fora da origem', 'er'], acao: 'df-ver', dados: {id: p.id},
-    dica: [['Número', p.numero_pedido], ['Tipo', DF_TIPO[p.tipo] || p.tipo], ['Situação', s[0]], ['Origem', p.presente_na_origem ? '' : DF_FORA], ['Data', p.data_agendada ? dataBR(p.data_agendada) : 'sem data'], ['Hora', p.hora_agendada], ['Cliente', p.cliente_nome || '-'], ['Telefone', p.cliente_telefone || '-'], ['Itens', dfItens(p) || '-'], ['Total', p.total == null ? '-' : moeda(p.total)], ['Forma', dfForma(p) || '-'], ['Pagamento', dfPgto(p)]]};
-}
 const dfOps = (campo, mapa, rot, chave, todos) => { const c = dfConta(DF.pedidos || [], campo); return [['', todos], ...dfPresentes(campo, mapa).map(k => [k, rot({[chave]: k}), c[k]])]; };
+function dfOpsCategoria() {
+  const c = {}; (DF.pedidos || []).forEach(p => p._cats.forEach(k => { c[k] = (c[k] || 0) + 1; }));
+  const nomes = [...DF.categorias, 'Sem categoria', DF_SEM_CARDAPIO].filter((k, i, l) => c[k] && l.indexOf(k) === i);
+  return [['', 'Todas'], ...nomes.map(k => [k, k, c[k]])];
+}
+/* Todos os filtros numa janela só: 1 toque liga, 1 toque troca, 1 toque tira. A janela continua aberta. */
+function dfJanelaFiltros() {
+  const f = E.F.domfrancisco, [ini, fim] = dfLimites();
+  const grupo = x => { const pre = x.pre || '', per = x.tipo === 'periodo', campo = per ? `${pre}preset` : x.ch, on = !x.ordem && filtroAtivo(x), lim = pre ? '' : ` min="${ini}" max="${fim}"`;
+    return `<div class="gf"><h3>${esc(x.rot)} ${x.ordem ? '' : on ? '<span class="etq marca">ligado</span>' : '<span class="etq">desligado</span>'}</h3>
+      <div class="op-g">${x.ops().map(([v, r, n]) => { const o = String(f[campo] ?? '') === String(v); return `<button type="button" class="${o ? 'on' : ''}" aria-pressed="${o}" data-acao="df-op" data-ch="${esc(campo)}" data-v="${esc(o ? x.pad : v)}">${esc(r)}${n != null ? ` <small>${num(n)}</small>` : ''}</button>`; }).join('')}</div>
+      ${per ? `<div class="grade-form"><label class="campo"><span>De</span><input class="ent" type="date" data-f="${pre}de" value="${esc(f[`${pre}de`])}"${lim}></label><label class="campo"><span>Até</span><input class="ent" type="date" data-f="${pre}ate" value="${esc(f[`${pre}ate`])}"${lim}></label></div>` : ''}</div>`; };
+  const corpo = `<label class="campo"><span>Busca</span><input class="ent" type="search" data-f="busca" value="${esc(f.busca)}" placeholder="${esc(TELAS.domfrancisco.busca)}" autocomplete="off"></label>${TELAS.domfrancisco.filtros().map(grupo).join('')}`;
+  const sub = `${num(dfFiltrados().length)} de ${num((DF.pedidos || []).length)} pedidos`;
+  if (topoJanela('filtros-df')) {
+    const j = PILHA[PILHA.length - 1].el, c = $('.j-corpo', j), a = document.activeElement, sel = a && c.contains(a) ? a.dataset.f ? `[data-f="${a.dataset.f}"]` : `[data-ch="${CSS.escape(a.dataset.ch || '')}"]` : '', i = sel && a.dataset.ch ? $$(sel, c).indexOf(a) : 0, y = c.scrollTop;
+    c.innerHTML = corpo; $('.j-cab .sub', j).textContent = sub; c.scrollTop = y; const v = sel && $$(sel, c)[i]; if (v) v.focus({preventScroll: true}); return;
+  }
+  abrirJanela({chave: 'filtros-df', titulo: 'Filtros', sub, larg: 720, corpo, rodape: '<button type="button" class="btn esq" data-acao="limpar-janela">Limpar filtros</button>'});
+}
+
+/* ---------- análise: toda conta da tela, do "?" e do Excel sai daqui ----------
+   l: os pedidos do filtro. O cancelado fica fora de tudo e é contado à parte. */
+const DF_TURNOS = [['madrugada', 0, 5], ['manhã', 6, 11], ['tarde', 12, 17], ['noite', 18, 23]];
+const DF_GRAOS = {dia: 'dia', semana: 'semana', mes: 'mês', ano: 'ano'};
+const DF_SEM_CARDAPIO = 'Fora do cardápio atual';
+const dfSoma = l => l.reduce((s, p) => s + Math.round(Number(p.total || 0) * 100), 0) / 100;
+const dfMes = ym => `${MESES_L[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
+const dfSegunda = d => somaDias(d, -((deISO(d).getDay() + 6) % 7));
+const dfNomePrato = n => normal(n).replace(/\s+/g, ' ').trim();
+const dfPct = (n, t) => t ? `${(n / t * 100).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}%` : '0,0%';
+/* [chave, rótulo, rótulo curto] de cada parte do período, na ordem do calendário, também as que não têm pedido */
+function dfPartesDoPeriodo(grao, de, ate) {
+  const o = []; if (!(de <= ate)) return o;
+  if (grao === 'dia') for (let d = de; d <= ate; d = somaDias(d, 1)) o.push([d, `${SEMANA_L[deISO(d).getDay()]}, ${dataBR(d)}`, diaBR(d)]);
+  if (grao === 'semana') for (let d = dfSegunda(de); d <= ate; d = somaDias(d, 7)) { const a = d < de ? de : d, b = somaDias(d, 6) > ate ? ate : somaDias(d, 6); o.push([d, `semana de ${dataBR(a)} a ${dataBR(b)}`, diaBR(a)]); }
+  if (grao === 'mes') for (let d = `${de.slice(0, 7)}-01`; d <= ate; d = `${somaDias(d, 31).slice(0, 7)}-01`) o.push([d.slice(0, 7), dfMes(d), `${MESES[Number(d.slice(5, 7)) - 1]}/${d.slice(2, 4)}`]);
+  if (grao === 'ano') for (let y = Number(de.slice(0, 4)); y <= Number(ate.slice(0, 4)); y++) o.push([String(y), `ano de ${y}`, String(y)]);
+  return o;
+}
+const dfChave = {dia: d => d, semana: dfSegunda, mes: d => d.slice(0, 7), ano: d => d.slice(0, 4)};
+function dfAnalise(l, f = E.F.domfrancisco) {
+  const canc = l.filter(p => p.situacao === 'cancelado'), ped = l.filter(p => p.situacao !== 'cancelado'), n = ped.length, soma = dfSoma(ped);
+  const [ini, fim] = dfLimites(), de = f.de || ini, ate = f.ate || fim, dias = de <= ate ? _diasEntre(de, ate) + 1 : 0;
+  const conta = (fn, lista) => { const c = new Map(lista.map(k => [k, 0])); ped.forEach(p => { const k = fn(p); c.set(k, (c.get(k) || 0) + 1); }); return c; };
+  const porDia = conta(p => p._dia, []), qs = [...porDia.values()], extremo = v => ({n: v, dias: [...porDia].filter(x => x[1] === v).map(x => x[0]).sort()});
+  const semana = [...conta(p => deISO(p._dia).getDay(), [1, 2, 3, 4, 5, 6, 0])].map(([d, q]) => ({rot: SEMANA_L[d], n: q})).sort((a, b) => b.n - a.n);
+  const horas = [...conta(p => p._hora, [...Array(24).keys()])].map(([h, q]) => ({h, n: q})), maxH = Math.max(...horas.map(x => x.n));
+  const turnos = DF_TURNOS.map(([rot, a, b]) => ({rot, a, b, n: horas.filter(x => x.h >= a && x.h <= b).reduce((s, x) => s + x.n, 0)})), maxT = Math.max(...turnos.map(x => x.n));
+  const serie = grao => { const c = conta(p => dfChave[grao](p._dia), []); return dfPartesDoPeriodo(grao, de, ate).map(([k, rot, curto]) => ({k, rot, curto, n: c.get(k) || 0})); };
+  const pr = new Map(); ped.forEach(p => { const vistos = new Set(); (p.itens || []).forEach(i => { const k = dfNomePrato(i.name) || '?', cat = dfCategoria(i); if (f.categoria && cat !== f.categoria) return;
+    const x = pr.get(k) || pr.set(k, {rot: String(i.name || 'item sem nome').replace(/\s+/g, ' ').trim(), cat, qtd: 0, pedidos: 0}).get(k); x.qtd += Number(i.quantity || 0); if (!vistos.has(k)) { vistos.add(k); x.pedidos++; } }); });
+  const pratos = [...pr.values()].sort((a, b) => b.qtd - a.qtd || b.pedidos - a.pedidos || a.rot.localeCompare(b.rot, 'pt'));
+  return {n, soma, de, ate, dias, com: porDia.size, sem: Math.max(0, dias - porDia.size), media: dias ? n / dias : 0, mediaCom: porDia.size ? n / porDia.size : 0, tiquete: n ? soma / n : null,
+    canc: {n: canc.length, soma: dfSoma(canc)}, fora: ped.filter(p => !p.presente_na_origem).length, semTotal: ped.filter(p => p.total == null).length, taxa: ped.reduce((s, p) => s + Math.round(Number(p.taxa_entrega || 0) * 100), 0) / 100,
+    ret: ped.filter(p => p.tipo === 'retirada'), ent: ped.filter(p => p.tipo !== 'retirada'),
+    mais: n ? extremo(Math.max(...qs)) : null, menos: n ? extremo(Math.min(...qs)) : null, semana, horas, turnos, horaMais: n ? horas.filter(x => x.n === maxH) : [], turnoMais: n ? turnos.filter(x => x.n === maxT) : [],
+    meses: serie('mes').sort((a, b) => b.n - a.n || (a.k < b.k ? 1 : -1)), serie, pratos, unidades: pratos.reduce((s, x) => s + x.qtd, 0)};
+}
+/* Pedidos por região e por CEP, para o mapa e o Excel. Só o bairro do cadastro (lista fechada da origem) e o CEP entram: nada sai do navegador. */
+const DF_REGIOES = ['Asa Sul', 'Asa Norte', 'Lago Sul', 'Sudoeste', 'Águas Claras', 'Noroeste', 'Lago Norte', 'Guará', 'Park Way', 'Jardim Botânico', 'Sobradinho', 'Vicente Pires'];
+const DF_FORA_DF = 'CEP de fora do Distrito Federal';
+const dfCepDoDF = c => (c >= '70000000' && c <= '72799999') || (c >= '73000000' && c <= '73699999');
+function dfRegiao(p) {
+  const c = String(p.cliente_cep || ''), b = dfNomePrato(p.cliente_bairro || ''); if (c.length === 8 && !dfCepDoDF(c)) return DF_FORA_DF;
+  return DF_REGIOES.find(r => normal(r) === b) || (b ? b === 'outro' ? 'Outro bairro' : `${String(p.cliente_bairro).trim()} (fora da lista)` : 'Sem bairro no cadastro');
+}
+function dfPorLugar(l, quem = 'todos') {
+  const ped = l.filter(p => p.situacao !== 'cancelado' && (quem === 'todos' || p.tipo === 'entrega')), soma = lista => ({n: lista.length, soma: dfSoma(lista)});
+  const grupos = (fn, base) => { const g = new Map(base.map(k => [k, []])); ped.forEach(p => { const k = fn(p); if (!g.has(k)) g.set(k, []); g.get(k).push(p); }); return [...g].map(([rot, x]) => ({rot, ...soma(x)})).sort((a, b) => b.n - a.n || a.rot.localeCompare(b.rot, 'pt')); };
+  const todas = grupos(dfRegiao, DF_REGIOES);
+  return {...soma(ped), regioes: todas.filter(x => DF_REGIOES.includes(x.rot)), semRegiao: todas.filter(x => !DF_REGIOES.includes(x.rot)), ceps: grupos(p => String(p.cliente_cep || ''), [])};
+}
+
+/* ---------- desenho da análise ---------- */
+const dfAj = (id, rot) => `<button type="button" class="aj" data-acao="df-explica" data-id="${id}" aria-label="O que é e como é calculado: ${esc(rot)}"><span>?</span></button>`;
+const DF_BLOCOS = [['grafico', 'Pedidos por'], ['extremos', 'Dias extremos'], ['semana', 'Dias da semana'], ['horario', 'Horário'], ['meses', 'Meses'], ['pratos', 'Pratos']];
+const dfGrao = a => DF.grao || (a.dias <= 45 ? 'dia' : a.dias <= 240 ? 'semana' : 'mes');
+const dfDias = x => x.dias.length === 1 ? dataBR(x.dias[0]) : `${num(x.dias.length)} empatados`;
+const dfHoraTxt = h => `${h}h às ${h}h59`;
+const dfRanque = (l, total, max = Math.max(1, ...l.map(x => x.n))) => l.map(x => `<div><span>${esc(x.rot)}</span><span class="tr" aria-hidden="true"><i style="--w:${(x.n / max * 100).toFixed(2)}%"></i></span><span class="vl"><b>${num(x.n)}</b> <em>${dfPct(x.n, total)}</em></span></div>`).join('');
+const dfPratoHtml = (x, i) => `<div class="pr-l"><i>${num(i + 1)}</i><span>${esc(x.rot)}<small>${esc(x.cat)}</small></span><b>${num(x.qtd)} <em>em ${plural(x.pedidos, 'pedido', 'pedidos')}</em></b></div>`;
+function dfDesenharAnalise(area, a, aviso) {
+  const est = estadoDe(['domfrancisco']);
+  if (est.estado !== 'pronto') { area.innerHTML = `<section class="painel vidro" aria-label="Análise" style="grid-column:1/-1"><div class="corpo">${semDados(est, 'os pedidos do Dom Francisco')}</div></section>`; return; }
+  const W = area.clientWidth, H = area.clientHeight, fz = parseFloat(getComputedStyle(document.body).fontSize), modo = W >= fz * 56 && H >= fz * 29.5 ? 'm3' : W >= fz * 56 && H >= fz * 17 ? 'm1' : W >= fz * 38 && H >= fz * 38 ? 'm2' : W >= fz * 38 ? 'duo' : 'solo';
+  const pos = Math.min(DF_BLOCOS.length - 1, Math.max({duo: 1, m1: 3}[modo] || 0, DF.bloco)), ini = {duo: 1, m1: 3}[modo] || 0, n = DF_BLOCOS.length - ini;
+  const graos = `<div class="graos" role="group" aria-label="Agrupar o gráfico">${Object.entries(DF_GRAOS).map(([k, r]) => `<button type="button" class="${k === dfGrao(a) ? 'on' : ''}" aria-pressed="${k === dfGrao(a)}" data-acao="df-grao" data-v="${k}">${r}</button>`).join('')}</div>`;
+  const vira = (d, q, r) => `<button type="button" class="vira" data-acao="df-bloco" data-v="${ini + (pos - ini + d + n) % n}" aria-label="${r}">${q}</button>`;
+  const bloco = (i, nav = false) => { const [ch, rot] = DF_BLOCOS[i], graf = ch === 'grafico', cab = nav || ch !== 'extremos';
+    return `<section class="painel vidro an-p" data-an="${ch}" aria-label="${graf ? 'Gráfico de pedidos' : rot}"${/m[23]/.test(modo) && !/extremos|semana/.test(ch) ? ` style="grid-area:${ch[0]}"` : ''}>${aviso && (graf || nav) ? `<div class="p-aviso erro">${aviso}</div>` : ''}${cab ? `<div class="ah ${nav ? 'vai' : ''}">${nav ? vira(-1, '‹', 'Bloco anterior') : ''}<h2>${graf && modo === 'solo' ? 'Gráfico' : graf && modo === 'duo' ? 'Pedidos' : rot}</h2>${ch === 'extremos' ? '' : dfAj(ch, rot)}${graf && modo !== 'solo' ? graos : ''}<span class="vao"></span>${nav ? `<small>${pos - ini + 1} de ${n}</small>${vira(1, '›', 'Próximo bloco')}` : ''}</div>` : ''}${graf && modo === 'solo' ? graos : ''}<div class="ac-c"></div></section>`; };
+  area.innerHTML = `<div class="an" data-modo="${modo}">${modo === 'solo' ? bloco(pos, true) : modo === 'duo' ? bloco(0) + bloco(pos, true) : modo === 'm1' ? `${bloco(0)}<div class="an-d">${bloco(1)}${bloco(2)}</div>${bloco(pos, true)}` : `${bloco(0)}<div class="an-d" style="grid-area:d">${bloco(1)}${bloco(2)}</div>${bloco(3)}${bloco(4)}${bloco(5)}`}</div>`;
+  $$('[data-an]', area).forEach(s => dfCorpo[s.dataset.an]($('.ac-c', s), a));
+}
+const dfNada = a => `<div class="vazio" style="padding:4px;gap:4px">${a.canc.n ? `Só há pedidos cancelados neste filtro (${num(a.canc.n)}). Eles ficam fora dos números.` : 'Nenhum pedido neste período e filtro.'}</div>`;
+const dfCorpo = {
+  grafico(el, a) {
+    const g = dfGrao(a), s = a.serie(g); if (!s.length) { el.innerHTML = dfNada(a); return; }
+    const top = s.reduce((m, x) => x.n > m.n ? x : m, s[0]);
+    el.innerHTML = '<div class="leitura" aria-live="polite"></div><div class="graf"></div>';
+    dfBarras($('.graf', el), s, {leitura: $('.leitura', el), padrao: a.n ? `Maior: <b>${plural(top.n, 'pedido', 'pedidos')}</b>, ${esc(top.rot)}` : '<b>0 pedidos</b> no período', nome: `Pedidos por ${DF_GRAOS[g]}, ${plural(s.length, 'barra', 'barras')}`});
+  },
+  extremos(el, a) {
+    const cel = (id, rot, v, sub) => `<div><span class="el">${rot}</span><span class="en"><b>${v}</b>${dfAj(id, rot)}</span><span>${sub}</span></div>`, x = document.createElement('div'); x.className = 'ext';
+    x.innerHTML = cel('mais', 'Dia com mais pedidos', a.mais ? num(a.mais.n) : '-', a.mais ? dfDias(a.mais) : 'sem pedido') + cel('menos', 'Dia com menos pedidos', a.menos ? num(a.menos.n) : '-', a.menos ? dfDias(a.menos) : 'sem pedido') + cel('sem', 'Dias sem pedido', num(a.sem), `de ${plural(a.dias, 'dia', 'dias')}`);
+    if (/m\d/.test(el.closest('.an').dataset.modo)) el.replaceWith(x); else el.append(x);
+  },
+  semana(el, a) { el.innerHTML = a.n ? `<div class="rk">${dfRanque(a.semana, a.n)}</div>` : dfNada(a); },
+  horario(el, a) {
+    if (!a.n) { el.innerHTML = dfNada(a); return; }
+    const h = a.horaMais, t = a.turnoMais, padrao = `Hora: <b>${h.length > 2 ? `${h.length} horas empatadas` : h.map(x => dfHoraTxt(x.h)).join(' e ')}</b>, ${plural(h[0].n, 'pedido', 'pedidos')} (${dfPct(h[0].n, a.n)})`;
+    el.innerHTML = `<div class="leitura">Turno: <b>${t.map(x => x.rot).join(' e ')}</b>, ${plural(t[0].n, 'pedido', 'pedidos')} (${dfPct(t[0].n, a.n)})</div><div class="leitura" aria-live="polite"></div><div class="graf"></div>`;
+    dfBarras($('.graf', el), a.horas.map(x => ({rot: dfHoraTxt(x.h), curto: `${x.h}h`, n: x.n})), {leitura: $$('.leitura', el)[1], padrao, nome: 'Pedidos por hora do dia, 24 barras'});
+  },
+  meses(el, a) {
+    if (!a.n) { el.innerHTML = dfNada(a); return; }
+    const monta = (k, resto) => { el.innerHTML = `<div class="rk ${a.meses.length < 5 ? 'poucos' : ''}">${dfRanque(a.meses.slice(0, k), a.n)}</div>${resto ? `<button type="button" class="ver-t" data-acao="df-lista" data-id="meses">Ver os ${num(a.meses.length)} meses</button>` : ''}`; return $('.rk', el); };
+    let k = a.meses.length, r = monta(k, false); while (r.scrollHeight > r.clientHeight + 1 && k > 1) r = monta(--k, true);
+  },
+  pratos(el, a) {
+    if (!a.pratos.length) { el.innerHTML = a.n ? '<div class="vazio" style="padding:4px">Nenhum prato neste filtro.</div>' : dfNada(a); return; }
+    el.innerHTML = `<div class="pr"></div><button type="button" class="ver-t" data-acao="df-lista" data-id="pratos">${a.pratos.length === 1 ? 'Ver o prato' : `Ver os ${num(a.pratos.length)} pratos e buscar`}</button>`; const cx = $('.pr', el);
+    for (const [i, x] of a.pratos.slice(0, 40).entries()) { cx.insertAdjacentHTML('beforeend', dfPratoHtml(x, i)); if (cx.scrollHeight > cx.clientHeight + 1 && i) { cx.lastElementChild.remove(); break; } }
+  },
+};
+/* Barras em SVG próprio. Com menos de 4 px por barra vira linha com área. O valor exato aparece na leitura, em cima, ao tocar ou com as setas. */
+function dfBarras(el, l, {leitura, padrao, nome}) {
+  const W = el.clientWidth, H = el.clientHeight, fs = parseFloat(getComputedStyle(leitura).fontSize), max = Math.max(1, ...l.map(x => x.n)), topo = 4, pe = fs + 6, ph = Math.max(8, H - topo - pe);
+  let passo = 1; for (let k = 0; (Math.ceil(max / passo) * (fs + 8) > ph || max / passo > 5) && k < 40; k++) passo = [1, 2, 5][(k + 1) % 3] * 10 ** Math.floor((k + 1) / 3);
+  const teto = Math.ceil(max / passo) * passo, esq = String(num(teto)).length * fs * .62 + 6, pw = W - esq - 2, vao = pw / l.length, fina = vao < 4, larg = Math.min(fs * 2.2, Math.max(2, vao - 2));
+  const X = i => esq + vao * (i + .5), Y = v => topo + ph * (1 - v / teto), r1 = x => x.toFixed(1), base = Y(0);
+  const grade = Array.from({length: teto / passo + 1}, (_, i) => i * passo).map(v => `<line class="grade" x1="${r1(esq)}" x2="${W}" y1="${r1(Y(v))}" y2="${r1(Y(v))}"/><text x="${r1(esq - 5)}" y="${r1(Math.max(fs * .8, Y(v) + fs * .35))}" text-anchor="end">${num(v)}</text>`).join('');
+  const lt = Math.max(...l.map(x => x.curto.length)) * fs * .58 + 8, cada = Math.max(1, Math.ceil(lt / vao)), eixo = l.map((x, i) => { const meio = lt / 2 - 4, px = Math.min(W - meio, Math.max(meio, X(i))); return i % cada ? '' : i && W - X(i) < meio - vao / 2 ? '' : `<text x="${r1(px)}" y="${r1(H - 3)}" text-anchor="middle">${esc(x.curto)}</text>`; }).join('');
+  const caminho = l.map((x, i) => `${i ? 'L' : 'M'}${r1(X(i))} ${r1(Y(x.n))}`).join('');
+  const barra = (x, i) => { const h = base - Y(x.n), r = Math.min(4, larg / 2, h), a = X(i) - larg / 2, b = X(i) + larg / 2, y = base - h; return x.n ? `<path class="bar" data-i="${i}" d="M${r1(a)} ${r1(base)}V${r1(y + r)}Q${r1(a)} ${r1(y)} ${r1(a + r)} ${r1(y)}H${r1(b - r)}Q${r1(b)} ${r1(y)} ${r1(b)} ${r1(y + r)}V${r1(base)}Z"/>` : ''; };
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${esc(nome)}. ${esc(padrao.replace(/<[^>]+>/g, ''))}. Use as setas para ler cada valor.">${grade}${fina ? `<path class="area" d="${caminho}L${r1(X(l.length - 1))} ${r1(base)}L${r1(X(0))} ${r1(base)}Z"/><path class="traco" d="${caminho}"/>` : l.map(barra).join('')}${eixo}<g class="alvo"></g></svg>`;
+  const svg = $('svg', el), alvo = $('.alvo', el); let sel = -1; leitura.innerHTML = padrao;
+  const marcar = i => { sel = i; $$('.bar.sel', el).forEach(b => b.classList.remove('sel')); alvo.innerHTML = ''; if (i < 0) { leitura.innerHTML = padrao; return; }
+    const b = $(`[data-i="${i}"]`, el); if (b) b.classList.add('sel'); if (fina || !b) alvo.innerHTML = `<line class="mira" x1="${r1(X(i))}" x2="${r1(X(i))}" y1="${topo}" y2="${r1(base)}"/><circle class="ponto" cx="${r1(X(i))}" cy="${r1(Y(l[i].n))}" r="4"/>`; leitura.innerHTML = `<b>${plural(l[i].n, 'pedido', 'pedidos')}</b>, ${esc(l[i].rot)}`; };
+  const ler = ev => { const x = (ev.clientX - svg.getBoundingClientRect().left); marcar(Math.min(l.length - 1, Math.max(0, Math.floor((x - esq) / vao)))); };
+  svg.addEventListener('pointerdown', ler); svg.addEventListener('pointermove', ler); svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') marcar(-1); }); svg.addEventListener('blur', () => marcar(-1));
+  svg.addEventListener('keydown', ev => { const d = {ArrowRight: 1, ArrowLeft: -1}[ev.key]; if (d) { ev.preventDefault(); ev.stopPropagation(); marcar(Math.min(l.length - 1, Math.max(0, sel + d))); } });
+}
+
+/* ---------- "?" e listas inteiras ---------- */
+const dfBase = a => `Pedidos feitos de ${dataBR(a.de)} a ${dataBR(a.ate)}, ${plural(a.dias, 'dia', 'dias')}${dfEtiquetas().length ? `, com os filtros ligados` : ''}. ${a.canc.n ? `${plural(a.canc.n, 'cancelado fica', 'cancelados ficam')} fora.` : 'Nenhum cancelado neste filtro.'} O dia e a hora são os de Brasília, de quando o pedido foi feito.`;
+function dfExplica(id) {
+  const a = E.desenho.analise || dfAnalise(dfFiltrados()), d2 = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), datas = x => x ? x.dias.slice(0, 12).map(dataBR).join(', ') + (x.dias.length > 12 ? ` e mais ${num(x.dias.length - 12)}` : '') : 'nenhum', s1 = a.semana[0], g = dfGrao(a), s = a.serie(g);
+  const [titulo, o, como, conta] = {
+    grafico: ['Gráfico de pedidos', `Quantos pedidos foram feitos em cada ${DF_GRAOS[g]} do período. Escolha dia, semana, mês ou ano.`, 'Conta os pedidos de cada parte do período. Parte sem pedido aparece como 0. A semana vai de segunda a domingo. A 1ª e a última parte podem estar incompletas, porque o período começa ou termina no meio delas.', [[`Partes no gráfico (${DF_GRAOS[g]})`, num(s.length)], ['Partes sem pedido', num(s.filter(x => !x.n).length)], ['Soma de todas as partes', plural(s.reduce((t, x) => t + x.n, 0), 'pedido', 'pedidos')]]],
+    mais: ['Dia com mais pedidos', 'O dia do período em que mais pedidos foram feitos.', 'Conta os pedidos de cada dia e mostra a maior quantidade. Se 2 ou mais dias têm a mesma quantidade, mostra quantos estão empatados.', [['Maior quantidade em 1 dia', a.mais ? num(a.mais.n) : '-'], ['Dia ou dias', datas(a.mais)]]],
+    menos: ['Dia com menos pedidos', 'O dia do período em que menos pedidos foram feitos, entre os dias que tiveram pedido.', 'Conta os pedidos de cada dia e mostra a menor quantidade. Dia sem pedido não entra aqui: a quantidade deles está ao lado.', [['Menor quantidade em 1 dia', a.menos ? num(a.menos.n) : '-'], ['Dia ou dias', datas(a.menos)]]],
+    sem: ['Dias sem pedido', 'Quantos dias do período não tiveram nenhum pedido.', 'Dias do período menos os dias com pedido.', [['Conta', `${num(a.dias)} - ${num(a.com)} = ${num(a.sem)}`]]],
+    semana: ['Dias da semana', 'Os 7 dias da semana, do que tem mais pedidos para o que tem menos.', 'Conta os pedidos pelo dia da semana em que foram feitos. A porcentagem é a parte do total de pedidos do período.', [[`Exemplo: ${s1.rot}`, `${num(s1.n)} ÷ ${num(a.n)} = ${dfPct(s1.n, a.n)}`], ['Soma dos 7 dias', num(a.semana.reduce((t, x) => t + x.n, 0))]]],
+    horario: ['Horário dos pedidos', 'A hora e o turno em que mais pedidos foram feitos, e quantos pedidos houve em cada uma das 24 horas.', 'Conta pela hora em que o pedido foi feito, não pela hora agendada. Turnos: madrugada de 0h a 5h59, manhã de 6h a 11h59, tarde de 12h a 17h59, noite de 18h a 23h59. A porcentagem é a parte do total de pedidos do período.', [...a.turnos.map(t => [`${t.rot[0].toUpperCase()}${t.rot.slice(1)}`, `${num(t.n)} (${dfPct(t.n, a.n)})`]), ['Hora com mais pedidos', a.horaMais.map(x => dfHoraTxt(x.h)).join(', ') || '-']]],
+    meses: ['Meses', 'Os meses do período, do que tem mais pedidos para o que tem menos.', 'Conta os pedidos pelo mês em que foram feitos. A porcentagem é a parte do total de pedidos do período. O 1º e o último mês podem estar incompletos.', [['Meses no período', num(a.meses.length)], ['Soma dos meses', num(a.meses.reduce((t, x) => t + x.n, 0))]]],
+    pratos: ['Pratos', 'Os pratos pedidos, do mais pedido para o menos.', `Soma a quantidade de cada prato nos pedidos. "Em N pedidos" é em quantos pedidos ele aparece. O prato é reconhecido pelo nome. A categoria vem do cardápio atual. Prato que saiu do cardápio aparece como "${DF_SEM_CARDAPIO.toLowerCase()}". Com o filtro Categoria ligado, a lista mostra só os pratos dela.`, [['Pratos diferentes', num(a.pratos.length)], ['Unidades pedidas', num(a.unidades)]]],
+    numero: ['Pedido e Nº na loja', 'Todo pedido tem o número do painel. O "Nº na loja" é outro número, que a loja digita à mão no site.', 'O número do painel segue a ordem em que os pedidos foram feitos. Ele não muda e não é reaproveitado. A loja preenche o número dela só em parte dos pedidos. Quando ela não preenche, o painel mostra "não informado pela loja".', [['Pedidos com Nº na loja', `${num((DF.pedidos || []).filter(p => p.numero_pedido).length)} de ${num((DF.pedidos || []).length)}`]]],
+    atualizado: ['Última atualização', 'Quando os pedidos foram lidos do Dom Francisco pela última vez, com sucesso.', 'A leitura roda sozinha, de 15 em 15 minutos. Com a tela aberta, o painel busca o que há de novo a cada 5 minutos, sem mudar os filtros.', [['Última com sucesso', DF.ultima ? dfQuando(DF.ultima.finalizado_em) : 'ainda não houve'], ['Este painel leu o banco', DF.lidoEm ? dfQuando(DF.lidoEm) : '-']]],
+    mapa: ['Mapa dos pedidos', 'Onde moram os clientes que fizeram os pedidos do filtro. Quanto mais escura a cor, maior a quantidade.', `Regiões: usa o bairro do cadastro do cliente, que vem de uma lista da loja. Quadras: junta os pedidos pelo CEP do cadastro. CEPs próximos aparecem somados; aproxime para separar. "Só entregas" deixa de fora as retiradas. O tíquete médio é o valor dividido pelos pedidos de cada lugar. ${DF_FORA_DF}, bairro "Outro" e CEP sem posição ficam na lista, contados à parte.`, [['Limites e posição dos CEPs', 'IBGE, Censo 2022'], ['O que sai do painel', 'só o pedido das imagens do mapa; nenhum dado de cliente'], ['A posição da loja', 'aproximada, na quadra 402 Sul']]],
+  }[id];
+  const comBase = !['numero', 'atualizado'].includes(id);
+  abrirJanela({chave: 'explica', titulo, sub: 'O que é e como é calculado', larg: 540, corpo: `<div class="aviso">${ic('info')}<div>${esc(o)}</div></div><h3>Como é calculado</h3><div>${esc(como)}</div><h3>Com os números de agora</h3>${paresHtml(conta)}${comBase ? `<h3>Base</h3><div>${esc(dfBase(a))}</div>` : ''}`,
+    rodape: id === 'grafico' ? '<button type="button" class="btn esq" data-acao="df-lista" data-id="grafico">Ver em lista</button>' : ''});
+}
+function dfLista(id) {
+  const a = E.desenho.analise, g = dfGrao(a);
+  if (id !== 'pratos') { const l = id === 'meses' ? a.meses : a.serie(g); return abrirJanela({titulo: id === 'meses' ? 'Meses, do que tem mais pedidos para o que tem menos' : `Pedidos por ${DF_GRAOS[g]}`, sub: esc(dfBase(a)), larg: 620, corpo: `<div class="rk" style="row-gap:8px">${dfRanque(l, a.n)}</div>`}); }
+  abrirJanela({titulo: 'Pratos, do mais pedido para o menos', sub: `${plural(a.pratos.length, 'prato', 'pratos')}, ${plural(a.unidades, 'unidade', 'unidades')} em ${plural(a.n, 'pedido', 'pedidos')}`, larg: 680,
+    corpo: `<input class="ent" type="search" id="pr-busca" placeholder="Buscar prato ou categoria" aria-label="Buscar prato ou categoria" autocomplete="off"><div class="d" id="pr-n" role="status"></div><div id="pr-t">${a.pratos.map(dfPratoHtml).join('')}</div>`,
+    aoAbrir: j => { const b = $('#pr-busca', j), ls = $$('.pr-l', j).map(e => [e, normal($('span', e).textContent)]), filtra = () => { const t = normal(b.value).split(/\s+/).filter(Boolean); let n = 0; ls.forEach(([e, x]) => { const ok = t.every(y => x.includes(y)); e.classList.toggle('oculto', !ok); n += ok; }); $('#pr-n', j).textContent = `${num(n)} de ${num(ls.length)} pratos`; }; b.addEventListener('input', filtra); filtra(); }});
+}
+
+/* ---------- a tela ---------- */
+function linhaPedido(p) {
+  const s = DF_SIT[p.situacao] || [dfTexto(p.situacao), ''], loja = p.numero_pedido || DF_SEM_NUMERO;
+  return {m: p.data_agendada ? diaBR(p.data_agendada) : 'sem data', p: `Pedido ${p.numero_painel ?? '-'}`, v: p.total == null ? '-' : moeda(p.total), sec: `${p.cliente_nome || 'cliente sem nome'} · Nº na loja: ${loja}`, e: p.presente_na_origem ? [s[0] || '-', ST_TOM[s[1]] || ''] : ['Fora da origem', 'er'], acao: 'df-ver', dados: {id: p.id},
+    dica: [['Pedido', p.numero_painel ?? '-'], ['Nº na loja', loja], ['Tipo', DF_TIPO[p.tipo] || p.tipo], ['Situação', s[0]], ['Origem', p.presente_na_origem ? '' : DF_FORA], ['Feito em', dfQuando(p.feito_em)], ['Data', p.data_agendada ? dataBR(p.data_agendada) : 'sem data'], ['Hora', p.hora_agendada], ['Cliente', p.cliente_nome || '-'], ['Telefone', p.cliente_telefone || '-'], ['Itens', dfItens(p) || '-'], ['Total', p.total == null ? '-' : moeda(p.total)], ['Forma', dfForma(p) || '-'], ['Pagamento', dfPgto(p)]]};
+}
 TELAS.domfrancisco = {
-  id: 'domfrancisco', nome: 'Dom Francisco', curto: 'Pedidos', i: 'sacola', adriana: true, busca: 'pedido, cliente, telefone ou item', principal: {rot: 'Baixar Excel', curto: 'Excel', acao: 'df-excel'},
-  sub: () => [DF.pedidos ? DF.ultima ? `Atualizado em ${dfQuando(DF.ultima.finalizado_em)}` : 'Ainda não houve atualização' : 'Retiradas e entregas', dadoAntigo('domfrancisco'), 'automático, de 15 em 15 minutos', 'só você vê esta tela'],
-  abrir() { if (!DF.pedidos || Date.now() - DF.lidoEm > 300000) dfCarregar(); },
+  id: 'domfrancisco', nome: 'Dom Francisco', curto: 'Pedidos', i: 'sacola', adriana: true, faixa: true, busca: 'pedido, cliente, telefone ou item', principal: {rot: 'Baixar Excel', curto: 'Excel', acao: 'df-excel'},
+  sub: () => { const u = DF.ultima && DF.ultima.finalizado_em; return [DF.pedidos ? u ? cel1() ? `Atualizado <span style="white-space:nowrap">${dfQuando(u).replace(/\/\d{4} às/, '')}</span>` : `Atualizado em ${dfQuando(u)}` : 'Ainda não houve atualização' : 'Retiradas e entregas', dadoAntigo('domfrancisco'), 'automático, de 15 em 15 minutos', 'só você vê esta tela']; },
+  subAjuda: dfAj('atualizado', 'última atualização'),
+  segs: cel => { const an = DF.visao === 'analise', n = E.painel.domfrancisco || 0; return cel ? [['Análise', an, {v: 'analise'}], ['Retiradas', !an && !n, {v: 'pedidos', n: 0}], ['Entregas', !an && n > 0, {v: 'pedidos', n: 1}]] : [['Análise', an, {v: 'analise'}], ['Pedidos', !an, {v: 'pedidos', n: 0}]]; },
+  intervalo: dfIntervalo, janelaFiltros: dfJanelaFiltros,
+  abrir() { if (!DF.pedidos || Date.now() - DF.lidoEm > DF_RELER_MS) dfCarregar(); },
   recarregar: () => dfCarregar(),
-  filtros: () => [{ch: 'situacao', rot: 'Situação', pad: '', ops: () => dfOps(p => p.situacao, DF_SIT, dfSit, 'situacao', 'Todas')}, {ch: 'forma', rot: 'Pagamento', pad: '', ops: () => dfOps(p => p.forma_pagamento, DF_FORMA, dfForma, 'forma_pagamento', 'Todas as formas')}, {ch: 'periodo', tipo: 'periodo', rot: 'Período', pad: '', ops: () => DF_PERIODOS},
-    {ch: 'tipo', rot: 'Tipo', pad: '', extra: true, ops: () => dfOps(p => p.tipo, DF_TIPO, p => DF_TIPO[p.tipo] || p.tipo, 'tipo', 'Todos')}, {ch: 'pgto', rot: 'Situação do pagamento', pad: '', extra: true, ops: () => dfOps(dfPgtoCod, DF_PGTO, dfPgto, 'situacao_pagamento', 'Todas')},
-    {ch: 'ordenar', rot: 'Ordem', pad: 'agendado:desc', extra: true, ops: () => DF_ORDEM.flatMap(([k, r, a, d]) => [[`${k}:asc`, `${r}, ${a}`], [`${k}:desc`, `${r}, ${d}`]])}],
-  mais: () => [['df-excel', 'baixar', 'Baixar Excel', 'Pedidos do filtro, com os itens, e todos os clientes, o cardápio e as configurações'], ['df-ajuda', 'info', 'Sobre esta tela', 'De onde vêm os dados, quando atualizam e quem vê']],
-  aoFiltrar(ch, v, f) { if (ch === 'ordenar') [f.ordem, f.dir] = v.split(':'); },
+  filtros: () => [{ch: 'periodo', tipo: 'periodo', rot: 'Período', breve: '', pad: '', inativo: 'todo o período', limites: dfLimites, ops: () => DF_PERIODOS}, {ch: 'tipo', rot: 'Tipo', breve: '', pad: '', ops: () => dfOps(p => p.tipo, DF_TIPO, p => DF_TIPO[p.tipo] || p.tipo, 'tipo', 'Todos')},
+    {ch: 'situacao', rot: 'Situação', breve: '', pad: '', ops: () => dfOps(p => p.situacao, DF_SIT, dfSit, 'situacao', 'Todas')}, {ch: 'forma', rot: 'Pagamento', breve: '', pad: '', ops: () => dfOps(p => p.forma_pagamento, DF_FORMA, dfForma, 'forma_pagamento', 'Todas as formas')}, {ch: 'pgto', rot: 'Situação do pagamento', breve: 'Pagamento: ', pad: '', ops: () => dfOps(dfPgtoCod, DF_PGTO, dfPgto, 'situacao_pagamento', 'Todas')},
+    {ch: 'categoria', rot: 'Categoria', breve: '', pad: '', ops: dfOpsCategoria}, {ch: 'agendado', tipo: 'periodo', pre: 'ag_', rot: 'Agendado para', breve: 'Agendado: ', pad: '', ops: () => DF_AGENDADO},
+    {ch: 'ordenar', rot: 'Ordem da lista', pad: 'agendado:desc', ordem: true, ops: () => DF_ORDEM.flatMap(([k, r, a, d]) => [[`${k}:asc`, `${r}, ${a}`], [`${k}:desc`, `${r}, ${d}`]])}],
+  mais: () => [['df-excel', 'baixar', 'Baixar Excel', 'Pedidos do filtro, com os itens e a análise, e todos os clientes, o cardápio e as configurações'], ['df-mapa', 'pino', 'Mapa dos pedidos', 'Regiões e quadras com mais pedidos, com os mesmos filtros'], ['df-explica', 'info', 'Número do pedido', 'O número do painel e o número da loja', {id: 'numero'}], ['df-ajuda', 'info', 'Sobre esta tela', 'De onde vêm os dados, quando atualizam e quem vê']],
+  aoFiltrar(ch, v, f) {
+    if (ch === 'ordenar') [f.ordem, f.dir] = v.split(':');
+    if (ch === 'de' || ch === 'ate') { const [a, b] = dfLimites(); for (const k of ['de', 'ate']) if (f[k]) f[k] = f[k] < a ? a : f[k] > b ? b : f[k]; }   // fora do período com dados não há o que mostrar
+  },
   dados() {
-    const f = E.F.domfrancisco, l = DF.pedidos ? dfFiltrados() : [], F = ['domfrancisco'], r = l.filter(p => p.tipo === 'retirada'), e = l.filter(p => p.tipo !== 'retirada'), soma = x => x.reduce((s, p) => s + Math.round(Number(p.total || 0) * 100), 0) / 100, canc = l.filter(p => p.situacao === 'cancelado');
-    f.ordenar = `${f.ordem}:${f.dir}`;
-    const temF = f.busca || f.tipo || f.situacao || f.forma || f.pgto || f.de || f.ate, vazio = ['sacola', temF ? 'Nenhum pedido com estes filtros.' : 'Nenhum pedido.', temF ? '<button type="button" class="btn" data-acao="limpar">Limpar filtros</button>' : ''];
-    const com = 'com os cancelados', falha = DF.atrasada ? `<span>${DF.ultima ? `Sem atualização há mais de 1 hora. A última com sucesso foi em ${dfQuando(DF.ultima.finalizado_em)}.` : 'Ainda não houve atualização com sucesso.'}${DF.falha ? ` A última tentativa falhou em ${dfQuando(DF.falha.finalizado_em || DF.falha.iniciado_em)}: ${esc(DF.falha.mensagem || 'motivo não registrado')}` : ''}</span>` : '', regra = 'Conta os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos.';
-    const med = [['Cancelados', num(canc.length)], ['Valor dos cancelados', moeda(soma(canc))], ['Fora da origem', num(l.filter(p => !p.presente_na_origem).length)]];
+    const f = E.F.domfrancisco; f.ordenar = `${f.ordem}:${f.dir}`; if (f.preset && f.preset !== 'custom') [f.de, f.ate] = dfIntervalo(f.preset);   // o "hoje" muda com a tela aberta
+    const l = DF.pedidos ? dfFiltrados() : [], F = ['domfrancisco'], a = dfAnalise(l), an = DF.visao === 'analise', nf = dfEtiquetas().length, vazio = ['sacola', nf ? 'Nenhum pedido com estes filtros.' : 'Nenhum pedido.', nf ? '<button type="button" class="btn" data-acao="limpar">Limpar filtros</button>' : ''];
+    const falha = DF.atrasada ? `${DF.ultima ? `Sem atualização há mais de 1 hora. A última com sucesso foi em ${dfQuando(DF.ultima.finalizado_em)}.` : 'Ainda não houve atualização com sucesso.'}${DF.falha ? ` A última tentativa falhou em ${dfQuando(DF.falha.finalizado_em || DF.falha.iniciado_em)}: ${esc(DF.falha.mensagem || 'motivo não registrado')}` : ''}` : '';
+    const aviso = [falha, DF.semNumero && 'O número do pedido ainda não foi criado no banco. Os outros dados estão completos.'].filter(Boolean).map(x => `<span>${x}</span>`).join(''), base = ['Base', dfBase(a)], d2 = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     return {
+      analise: a, livre: an ? area => dfDesenharAnalise(area, a, aviso) : null,
       kpis: [
-        {id: 'pedidos', cor: 'ac', fixo: true, rot: 'Pedidos', val: val(F, () => num(l.length)), apoio: [com, temF && `de ${num((DF.pedidos || []).length)}`], regra, medidas: med},
-        {id: 'retiradas', cor: 'al', rot: 'Retiradas', val: val(F, () => num(r.length)), apoio: [moeda(soma(r))], regra, medidas: [['Valor das retiradas', moeda(soma(r))]]},
-        {id: 'entregas', cor: 'mt', rot: 'Entregas', val: val(F, () => num(e.length)), apoio: [moeda(soma(e))], regra, medidas: [['Valor das entregas', moeda(soma(e))]]},
-        {id: 'total', cor: 'ok', fixo: true, rot: 'Total', val: val(F, () => moeda(soma(l))), apoio: [com], regra: 'Soma o total de cada pedido do filtro, também o dos cancelados e o dos que não estão mais na origem.', medidas: med},
+        {id: 'pedidos', cor: 'ac', fixo: true, rot: 'Pedidos no período', curto: 'Pedidos', val: val(F, () => num(a.n)), apoio: ['sem os cancelados'], regra: 'Conta os pedidos feitos no período, com os filtros ligados. Os cancelados ficam fora. Pedido que saiu da origem depois de lido continua contado.', medidas: [['Conta', `${num(l.length)} do filtro - ${num(a.canc.n)} cancelados = ${num(a.n)}`], ['Retiradas', num(a.ret.length)], ['Valor das retiradas', moeda(dfSoma(a.ret))], ['Entregas', num(a.ent.length)], ['Valor das entregas', moeda(dfSoma(a.ent))], ['Fora da origem', num(a.fora)], base]},
+        {id: 'media', cor: 'mt', rot: 'Média por dia', val: val(F, () => d2(a.media)), apoio: [`${d2(a.mediaCom)} por dia com pedido`], regra: 'Pedidos divididos por todos os dias do período, também os dias sem pedido. A 2ª média divide só pelos dias que tiveram pedido.', medidas: [['Conta', `${num(a.n)} ÷ ${plural(a.dias, 'dia', 'dias')} = ${d2(a.media)}`], ['Média por dia com pedido', `${num(a.n)} ÷ ${plural(a.com, 'dia', 'dias')} = ${d2(a.mediaCom)}`], base]},
+        {id: 'tiquete', cor: 'ok', rot: 'Tíquete médio', val: val(F, () => a.tiquete == null ? 'sem pedido' : moeda(a.tiquete)), apoio: [`soma ${moeda(a.soma)}`, 'com a taxa de entrega'], regra: 'Soma do total dos pedidos dividida pela quantidade de pedidos, sem os cancelados. O total de cada pedido inclui a taxa de entrega.', medidas: [['Conta', a.n ? `${moeda(a.soma)} ÷ ${num(a.n)} = ${moeda(a.tiquete)}` : 'não há pedido para dividir'], ['Soma dos pedidos', moeda(a.soma)], ['Taxas de entrega dentro da soma', moeda(a.taxa)], a.semTotal ? ['Pedidos sem total na origem, contados como zero', num(a.semTotal)] : null, base]},
+        {id: 'cancelados', cor: 'er', fixo: true, rot: 'Cancelados', val: val(F, () => num(a.canc.n)), apoio: ['fora dos números', moeda(a.canc.soma)], regra: 'Conta os pedidos cancelados do período e dos filtros ligados. Eles não entram em nenhum outro número desta tela. Na lista de pedidos eles aparecem, com a etiqueta "Cancelado".', medidas: [['Valor dos cancelados', moeda(a.canc.soma)], base]},
       ],
-      cont: `${num(l.length)} de ${num((DF.pedidos || []).length)} pedidos`,
-      paineis: [['ret', 'Retiradas', r], ['ent', 'Entregas', e]].map(([ch, rot, itens]) => ({ch, rot, oQue: 'os pedidos do Dom Francisco', fontes: F, itens, linha: linhaPedido, vazio, aviso: falha, avisoTom: 'erro'})),
+      cont: !pronto(...F) ? '' : `${num(l.length)} de ${num((DF.pedidos || []).length)}${cel1() || MQ.mini.matches ? '' : ' pedidos'}`,
+      paineis: an ? [] : [['ret', 'Retiradas', p => p.tipo === 'retirada'], ['ent', 'Entregas', p => p.tipo !== 'retirada']].map(([ch, rot, e]) => ({ch, rot, oQue: 'os pedidos do Dom Francisco', fontes: F, itens: l.filter(e), linha: linhaPedido, vazio, aviso, avisoTom: 'erro'})),
     };
   },
 };
+
+/* ---------- mapa ----------
+   Regiões e CEPs são arquivos públicos do IBGE, guardados em vendor/mapa-df. Eles e o Leaflet só são baixados quando a janela abre.
+   Nenhum CEP, endereço ou outro dado de cliente sai do navegador: a única chamada a outro endereço é a das imagens do OpenStreetMap. */
+const MAPA_ARQ = {
+  js: ['vendor/leaflet-1.9.4.js', 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'], css: ['vendor/leaflet-1.9.4.css', 'sha384-Eg+NzzpxiHf8n8FR0ootH/p/s0a33ljAFe4AqhcVbsQfR/WmVsHNIR1Uh37E0omq'],
+  regioes: ['vendor/mapa-df/regioes.json', 'sha384-wSu69zhLQo0HVwKtrl0eo/G+KvvX6g5U/ckJPmFAFvZA0hvwvsnUbrZR4X0fJ/Ha'], ceps: ['vendor/mapa-df/ceps.json', 'sha384-pQeDnrNpe3vw9mTydyDb/uUD6C9cGROmNZrWn4SGswIylX/xU6cscxz96ceLWXR6'],
+};
+const DF_CORES = ['#b6d5f8', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e'];   // 1 cor só, do claro ao escuro
+const DF_LOJAS = {'402-sul': ['Loja 402 Sul', [-15.8074, -47.8838]]};        // posição aproximada: meio da quadra, pelo CNEFE
+const MP_MEDIDA = {pedidos: ['Pedidos', x => x.n, num], valor: ['Valor total', x => x.soma, moeda], tiquete: ['Tíquete médio', x => x.n ? x.soma / x.n : 0, moeda]};
+const MP_NOVO = {map: null, camada: null, nivel: 'regioes', medida: 'pedidos', quem: 'todos', sel: '', lista: false, auto: false, erro: '', fundo: ''};
+const MP = {...MP_NOVO}; let _mapa = null;
+function carregarMapa() {
+  const por = (tag, props) => new Promise((ok, falha) => { const e = Object.assign(document.createElement(tag), {crossOrigin: 'anonymous', ...props, onload: () => ok(), onerror: () => { e.remove(); falha(new Error('o mapa não carregou')); }}); document.head.appendChild(e); });
+  const json = ([u, integrity]) => fetch(u, {integrity}).then(r => { if (!r.ok) throw new Error('os limites do mapa não carregaram'); return r.json(); });
+  return _mapa || (_mapa = Promise.all([json(MAPA_ARQ.regioes), json(MAPA_ARQ.ceps), window.L ? null : por('script', {src: MAPA_ARQ.js[0], integrity: MAPA_ARQ.js[1]}), por('link', {rel: 'stylesheet', href: MAPA_ARQ.css[0], integrity: MAPA_ARQ.css[1]})]).then(([regioes, c]) => {
+    const ceps = new Map(); let a = 0, b = 0, d = 0;
+    for (const x of c.ceps.split(',')) { const [i, j, k] = x.split(' '); a += parseInt(i, 36); b += parseInt(j, 36); d += parseInt(k, 36); ceps.set(String(a).padStart(8, '0'), [b / 1e4, d / 1e4]); }
+    if (ceps.size !== c.total) throw new Error('a lista de CEPs do mapa veio incompleta');
+    return {regioes, ceps};
+  }).catch(e => { _mapa = null; throw e; }));
+}
+/* Faixas de cor iguais, com número redondo: até 5. O maior valor fica sempre na faixa mais escura. */
+function mpEscala(valores, inteiro) {
+  const max = Math.max(0, ...valores); if (!max) return {faixa: () => -1, cores: [], passo: 0};
+  let passo = Math.ceil(max / 5); if (!inteiro) { const p = 10 ** Math.floor(Math.log10(max / 5)); passo = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x * 5 >= max - 1e-9); }
+  const n = Math.max(1, Math.ceil(max / passo - 1e-9)), cores = Array.from({length: n}, (_, i) => DF_CORES[n === 1 ? 4 : Math.round(i * 4 / (n - 1))]);
+  return {faixa: v => v > 0 ? Math.min(n - 1, Math.ceil(v / passo - 1e-9) - 1) : -1, cores, passo};
+}
+const mpEscura = c => DF_CORES.indexOf(c) >= 3;
+function dfMapa() {
+  if (!DF.pedidos) return aindaCarregando();
+  if (MP.map) MP.map.remove(); Object.assign(MP, {map: null, camada: null, sel: '', lista: false, auto: false, erro: '', fundo: ''});
+  abrirJanela({chave: 'mapa', classe: 'cheia', titulo: 'Mapa dos pedidos', sub: 'Dom Francisco · os filtros daqui são os mesmos da tela', larg: 2400, refazer: mpAtualizar,
+    corpo: `<div class="faixa" id="mp-faixa"></div><div class="mp-op" id="mp-op"></div><div class="mp-m" id="mp-m"><div class="mp-q"><div id="mp-mapa" aria-label="Mapa do Distrito Federal"></div><div class="mp-av oculto" id="mp-av" role="status"></div><div class="mp-lg" id="mp-lg"></div></div>
+      <div class="mp-l"><h3 id="mp-h"></h3><div class="mp-r" id="mp-r"></div><div class="mp-t" id="mp-t"></div></div></div>`, aoAbrir: () => { mpAtualizar(); mpCriar(); }});
+}
+async function mpCriar() {
+  const el = $('#mp-mapa');
+  try {
+    const d = await carregarMapa(); if (!el.isConnected && !PILHA.some(p => p.el.contains(el))) return;   // fechou antes de carregar
+    const m = L.map(el, {zoomSnap: .25, minZoom: 9, maxZoom: 18, zoomAnimation: !calmo(), fadeAnimation: !calmo(), attributionControl: false, zoomControl: false});
+    L.control.zoom({position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar'}).addTo(m);
+    const fora = 'target="_blank" rel="noopener noreferrer"', cred = L.control.attribution({prefix: false}).addTo(m); cred.addAttribution(`© <a href="https://www.openstreetmap.org/copyright" ${fora}>OpenStreetMap</a>`); cred.addAttribution(`<a href="https://www.ibge.gov.br" ${fora}>IBGE</a>`);
+    const fundo = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, zoomSnap: 1});
+    fundo.on('tileerror', () => { if (MP.fundo !== 'ok') { MP.fundo = 'falhou'; mpAviso(); } }); fundo.on('tileload', () => { if (MP.fundo !== 'ok') { MP.fundo = 'ok'; mpAviso(); } });
+    Object.assign(MP, {map: m, dados: d}); mpEnquadrar(false); fundo.addTo(m); MP.camada = L.layerGroup().addTo(m);
+    m.on('zoomend', () => {   // aproximar mostra as quadras; afastar volta às regiões, se a troca foi automática
+      const z = m.getZoom(); if (MP.nivel === 'regioes' && z >= 14.5) Object.assign(MP, {nivel: 'quadras', auto: true}); else if (MP.auto && z < 13.5) Object.assign(MP, {nivel: 'regioes', auto: false}); mpAtualizar(); });
+    new ResizeObserver(() => { if (MP.map === m && el.isConnected && el.clientWidth) m.invalidateSize({animate: false}); }).observe(el);
+    mpAtualizar();
+  } catch (e) { MP.erro = `Não foi possível abrir o mapa: ${msgErro(e)}. A lista continua certa.`; mpAviso(); }
+}
+/* Começa onde estão 85% dos pedidos das regiões; "Ver tudo" mostra as 12 regiões */
+function mpEnquadrar(tudo) {
+  const l = dfPorLugar(dfFiltrados(), MP.quem).regioes, total = l.reduce((s, x) => s + x.n, 0), nomes = []; let s = 0; for (const x of l) { if (tudo || !total || s < total * .85) nomes.push(x.rot); s += x.n; }
+  const fs = MP.dados.regioes.features.filter(f => nomes.includes(f.properties.nome)), b = L.latLngBounds(tudo ? [] : fs.map(f => f.properties.rotulo)); if (tudo) fs.forEach(f => b.extend(L.geoJSON(f).getBounds()));
+  MP.map.fitBounds(tudo ? b : b.pad(.12), {maxZoom: 13, animate: false});
+}
+function mpAviso() {
+  const el = $('#mp-av'); if (!el) return; const t = MP.erro || (MP.fundo === 'falhou' ? 'O fundo do mapa não carregou. As regiões e os números estão certos.' : !MP.map ? 'Carregando o mapa…' : '');
+  el.textContent = t; el.classList.toggle('oculto', !t);
+}
+/* Redesenha tudo o que depende dos filtros e das opções. O mapa em si não é recriado: a posição e o zoom ficam. */
+function mpAtualizar() {
+  if (!$('#mp-op')) return;
+  const l = dfFiltrados(), g = dfPorLugar(l, MP.quem), [rotM, valor, fmt] = MP_MEDIDA[MP.medida], cel = cel1(), seg = (op, atual, ops) => `<div class="graos" role="group">${ops.map(([v, r]) => `<button type="button" class="${v === atual ? 'on' : ''}" aria-pressed="${v === atual}" data-acao="mp-op" data-ch="${op}" data-v="${v}">${r}</button>`).join('')}</div>`;
+  desenharFaixa($('#mp-faixa'), defsFiltro(), `${num(l.length)} de ${num((DF.pedidos || []).length)}${cel ? '' : ' pedidos'}`, true);
+  $('#mp-op').innerHTML = cel ? `${seg('nivel', MP.lista ? 'lista' : MP.nivel, [['regioes', 'Regiões'], ['quadras', 'Quadras'], ['lista', 'Lista']])}<button type="button" class="btn" data-acao="mp-op" data-ch="medida" data-v="${{pedidos: 'valor', valor: 'tiquete', tiquete: 'pedidos'}[MP.medida]}" aria-label="Medida: ${rotM}. Tocar para trocar">Medida: ${rotM.toLowerCase().replace(' médio', '').replace(' total', '')}</button><button type="button" class="btn" data-acao="mp-op" data-ch="quem" data-v="${MP.quem === 'todos' ? 'entrega' : 'todos'}" aria-label="Tocar para trocar">${MP.quem === 'todos' ? 'Todos os pedidos' : 'Só entregas'}</button>${dfAj('mapa', 'mapa')}`
+    : `${seg('nivel', MP.nivel, [['regioes', 'Regiões'], ['quadras', 'Quadras']])}${seg('medida', MP.medida, Object.entries(MP_MEDIDA).map(([k, x]) => [k, x[0]]))}${seg('quem', MP.quem, [['todos', MQ.mini.matches ? 'Todos' : 'Onde mora o cliente'], ['entrega', 'Só entregas']])}<button type="button" class="btn" data-acao="mp-tudo">Ver tudo</button>${dfAj('mapa', 'mapa')}`;
+  $('#mp-m').classList.toggle('lista', cel && MP.lista);
+  // lista: a soma das linhas é sempre o total do filtro
+  const quadras = MP.nivel === 'quadras', pos = MP.dados ? MP.dados.ceps : new Map(), sem = c => !c.rot ? 'Sem CEP no cadastro' : c.rot.length === 8 && !dfCepDoDF(c.rot) ? DF_FORA_DF : 'CEP sem posição na base do IBGE';
+  const junta = (l, fn) => { const o = new Map(); l.forEach(x => { const k = fn(x), y = o.get(k) || o.set(k, {rot: k, n: 0, soma: 0, k: 0}).get(k); y.n += x.n; y.soma += x.soma; y.k++; }); return [...o.values()]; };
+  const noMapa = (quadras ? g.ceps.filter(c => pos.has(c.rot)) : g.regioes).slice().sort((a, b) => valor(b) - valor(a) || b.n - a.n), fora = quadras ? MP.dados ? junta(g.ceps.filter(c => !pos.has(c.rot)), sem) : [] : g.semRegiao, esc_ = mpEscala(noMapa.map(valor), MP.medida === 'pedidos'), cor = v => esc_.cores[esc_.faixa(v)] || '';
+  const linha = (x, mapa) => { const nome = quadras && mapa ? `CEP ${dfCep(x.rot)}` : x.rot, dir = `<b>${x.n || MP.medida === 'pedidos' ? fmt(valor(x)) : '-'}<br><small>${MP.medida === 'pedidos' ? dfPct(x.n, g.n) : plural(x.n, 'pedido', 'pedidos')}</small></b>`;
+    return mapa ? `<button type="button" class="mp-i ${MP.sel === x.rot ? 'on' : ''}" data-acao="mp-ir" data-v="${esc(x.rot)}"><i style="${quadras ? 'visibility:hidden' : `background:${cor(valor(x)) || 'transparent'}`}"></i><span>${esc(nome)}</span>${dir}</button>` : `<div class="mp-i"><i style="border-style:dashed"></i><span>${esc(nome)}<br><small>${quadras ? 'sem posição no mapa' : 'sem região no mapa'}</small></span>${dir}</div>`; };
+  $('#mp-h').textContent = `${quadras ? 'CEPs' : 'Regiões'}, por ${rotM.toLowerCase()}${MP.medida === 'pedidos' ? ' e % do total' : ''}`; const y = $('#mp-r').scrollTop; $('#mp-r').innerHTML = noMapa.map(x => linha(x, true)).join('') + fora.map(x => linha(x, false)).join('') || '<div class="vazio">Nenhum pedido neste filtro.</div>'; $('#mp-r').scrollTop = y;
+  $('#mp-t').innerHTML = `<span>Total${MP.quem === 'entrega' ? ' de entregas' : ''}: ${plural(g.n, 'pedido', 'pedidos')}</span><span>${MP.medida === 'tiquete' ? g.n ? moeda(g.soma / g.n) : '-' : moeda(g.soma)}</span>`;
+  mpAviso(); let faixas = esc_;
+  if (MP.map && MP.camada) {
+    if (!$('#mp-mapa').clientWidth) return mpLegenda(faixas, quadras); MP.map.invalidateSize({animate: false}); MP.camada.clearLayers();
+    const dica = x => `${plural(x.n, 'pedido', 'pedidos')} (${dfPct(x.n, g.n)})\nValor: ${moeda(x.soma)}\nTíquete médio: ${x.n ? moeda(x.soma / x.n) : '-'}`, por = new Map(g.regioes.map(x => [x.rot, x])), ponto = ll => MP.map.latLngToLayerPoint(ll);
+    L.geoJSON(MP.dados.regioes, {style: f => { const x = por.get(f.properties.nome), c = quadras ? '' : cor(valor(x)), on = MP.sel === f.properties.nome; return {color: on ? '#A3221B' : '#0F1B2D', weight: on ? 3.5 : 1.2, opacity: quadras ? .55 : .8, fillColor: c || '#fff', fillOpacity: quadras ? 0 : c ? .8 : .25}; },
+      onEachFeature: (f, c) => { const x = por.get(f.properties.nome); if (quadras) return; c.bindTooltip(`${f.properties.nome}\n${dica(x)}`, {sticky: true}); c.on('click', () => { MP.sel = f.properties.nome; setTimeout(mpAtualizar, cel ? 1800 : 0); const li = $$('.mp-i').find(b => b.dataset.v === MP.sel); if (li) li.scrollIntoView({block: 'nearest'}); }); }}).eachLayer(c => MP.camada.addLayer(c));
+    if (!quadras) MP.dados.regioes.features.forEach(f => {   // nome e número dentro da área, quando cabem
+      const x = por.get(f.properties.nome), partes = f.geometry.coordinates.map(p => p.map(r => r.map(([a, b]) => ponto([b, a])))), c = ponto(f.properties.rotulo), t = fmt(valor(x)), fs = parseFloat(getComputedStyle($('#mp-h')).fontSize);
+      const dentro = (px, py) => partes.some(p => p.reduce((s, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > py) !== (r[j].y > py) && px < (r[j].x - r[i].x) * (py - r[i].y) / (r[j].y - r[i].y) + r[i].x) d = !d; return d ? !s : s; }, false));
+      const cabe = (n, k) => { const w = n * fs * .6 + 4, h = k * fs * 1.2 + 2; return [-.5, 0, .5].every(i => [-.5, 0, .5].every(j => dentro(c.x + i * w, c.y + j * h))); };
+      const txt = cabe(Math.max(f.properties.nome.length, t.length), 2) ? `${esc(f.properties.nome)}<br>${t}` : cabe(t.length, 1) ? t : ''; if (txt) MP.camada.addLayer(L.marker(f.properties.rotulo, {interactive: false, keyboard: false, icon: L.divIcon({className: `mp-rot ${mpEscura(cor(valor(x))) ? 'esc' : ''}`, html: `<span>${txt}</span>`, iconSize: [0, 0]})})); });
+    else {   // CEPs a menos de 1 bolinha de distância aparecem somados; aproximar separa
+      const fs = parseFloat(getComputedStyle($('#mp-h')).fontSize), grupos = []; for (const c of noMapa) { const p = ponto(pos.get(c.rot)), d = fs * 2.4, gr = grupos.find(q => Math.hypot(q.p.x - p.x, q.p.y - p.y) < d); if (gr) { gr.n += c.n; gr.soma += c.soma; gr.l.push(c); } else grupos.push({p, n: c.n, soma: c.soma, l: [c]}); }
+      faixas = mpEscala(grupos.map(valor), MP.medida === 'pedidos'); const maxN = Math.max(1, ...grupos.map(x => x.n)), curto = v => MP.medida === 'pedidos' ? num(v) : v >= 1000 ? `${num(Math.round(v / 100) / 10)} mil` : num(Math.round(v));
+      grupos.forEach(x => { const c = faixas.cores[faixas.faixa(valor(x))] || '#fff', t = curto(valor(x)), dm = Math.round(fs * Math.max(1.9, t.length * .6 + .8, 1.9 + 1.4 * Math.sqrt(x.n / maxN))), on = x.l.some(y => y.rot === MP.sel);
+        const m = L.marker(pos.get(x.l[0].rot), {riseOnHover: true, zIndexOffset: on ? 900 : 0, icon: L.divIcon({className: `mp-pt ${mpEscura(c) ? 'esc' : ''}`, html: t, iconSize: [dm, dm]})}).bindTooltip(`${x.l.length === 1 ? `CEP ${dfCep(x.l[0].rot)}` : `${num(x.l.length)} CEPs próximos`}\n${dica(x)}${x.l.length > 1 ? MP.map.getZoom() < 18 ? '\nToque para aproximar' : `\n${x.l.slice(0, 6).map(y => `${dfCep(y.rot)}: ${num(y.n)}`).join('\n')}` : ''}`);
+        m.on('click', () => { if (x.l.length > 1 && MP.map.getZoom() < 18) MP.map.fitBounds(L.latLngBounds(x.l.map(y => pos.get(y.rot))).pad(.3), {maxZoom: Math.min(18, MP.map.getZoom() + 3)}); }); MP.camada.addLayer(m); const e = m.getElement(); if (e) { e.style.background = c; if (on) e.style.borderColor = '#A3221B'; } });
+    }
+    const lj = Math.round(parseFloat(getComputedStyle($('#mp-h')).fontSize) * 2.2); [...new Set((DF.pedidos || []).map(p => p.loja))].filter(k => DF_LOJAS[k]).forEach(k => MP.camada.addLayer(L.marker(DF_LOJAS[k][1], {zIndexOffset: 1000, icon: L.divIcon({className: 'mp-loja', html: ic('sacola'), iconSize: [lj, lj], iconAnchor: [lj / 2, lj * 1.2]})}).bindTooltip(`${DF_LOJAS[k][0]}\nposição aproximada`)));
+  }
+  mpLegenda(faixas, quadras);
+}
+function mpLegenda(e, quadras) {
+  const f = MP.medida === 'pedidos' ? num : v => `R$ ${num(v)}`, l = e.cores.map((c, i) => { const a = i * e.passo + (MP.medida === 'pedidos' ? 1 : 0), b = (i + 1) * e.passo; return `<div><i style="background:${c}"></i>${a === b ? f(a) : `${f(a)} a ${f(b)}`}</div>`; });
+  if (cel1() && MQ.mini.matches) { $('#mp-lg').innerHTML = l.length ? `<div>${f(MP.medida === 'pedidos' ? 1 : 0)}${e.cores.map(c => `<i style="background:${c}"></i>`).join('')}${f(e.cores.length * e.passo)}</div>` : '<div>nenhum pedido</div>'; return; }   // tela pequena: a escala em 1 linha
+  $('#mp-lg').innerHTML = `<b>${MP_MEDIDA[MP.medida][0]} por ${quadras ? 'ponto' : 'região'}</b>${l.reverse().join('')}${quadras ? '' : '<div><i style="background:#fff"></i>nenhum</div>'}`;
+}
+function mpOpcao(ch, v) {
+  if (ch === 'nivel') { MP.lista = v === 'lista'; if (v !== 'lista') Object.assign(MP, {nivel: v, auto: false, sel: MP.nivel === v ? MP.sel : ''}); if (v === 'regioes' && MP.map && MP.map.getZoom() >= 14.5) { mpAtualizar(); MP.map.setZoom(13, {animate: false}); } } else MP[ch] = v;
+  mpAtualizar();
+}
+function mpIr(v) {
+  MP.sel = MP.sel === v ? '' : v; MP.lista = false; mpAtualizar(); if (!MP.sel || !MP.map) return;
+  const f = MP.dados.regioes.features.find(x => x.properties.nome === v); if (f) MP.map.fitBounds(L.geoJSON(f).getBounds(), {maxZoom: 13, animate: false}); else if (MP.dados.ceps.has(v)) MP.map.setView(MP.dados.ceps.get(v), 16, {animate: false});
+}
 
 function dfVer(id) {
   const p = (DF.pedidos || []).find(x => x.id === id); if (!p) return;
   const par = (r, x) => `<div><span>${r}</span><b>${x == null || String(x).trim() === '' ? '-' : esc(x)}</b></div>`, val = v => v == null ? '' : moeda(v);
   const comp = (r, l) => l && l.length ? `<div class="d">${r}: ${l.map(c => esc(c.optionName || c.groupTitle || '') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ')}</div>` : '';
   const entrega = p.tipo === 'entrega';
-  abrirJanela({chave: 'pedido', titulo: p.numero_pedido ? `Pedido ${p.numero_pedido}` : 'Pedido sem número', larg: 880, sub: `Dom Francisco · ${esc(DF_TIPO[p.tipo] || p.tipo)}`,
+  abrirJanela({chave: 'pedido', titulo: p.numero_painel == null ? 'Pedido' : `Pedido ${p.numero_painel}`, larg: 880, sub: `Dom Francisco · ${esc(DF_TIPO[p.tipo] || p.tipo)}`,
     corpo: `${p.presente_na_origem ? '' : `<div class="aviso alerta">${ic('alerta')}<div>${DF_FORA} desde ${dfQuando(p.sumiu_em)}.</div></div>`}
-      <div class="pares">${par('Situação', dfSit(p))}${par('Agendado para', `${p.data_agendada ? dataBR(p.data_agendada) : 'sem data'}${p.hora_agendada ? ` às ${p.hora_agendada}` : ''}`)}${par('Feito em', dfQuando(p.feito_em))}
+      <div class="pares">${par('Nº na loja', p.numero_pedido || DF_SEM_NUMERO)}${par('Situação', dfSit(p))}${par('Agendado para', `${p.data_agendada ? dataBR(p.data_agendada) : 'sem data'}${p.hora_agendada ? ` às ${p.hora_agendada}` : ''}`)}${par('Feito em', dfQuando(p.feito_em))}
         ${entrega || p.endereco_entrega ? par('Endereço de entrega', p.endereco_entrega) : ''}${!entrega || p.loja ? par('Loja', dfTexto(p.loja)) : ''}${par('Observação', p.observacao)}</div>
       <div class="df-sec"><h3>Itens</h3>${(p.itens || []).map(i => `<div class="df-item"><div><b>${dfQtd(i)}× ${esc(i.name || 'item sem nome')}</b>${comp('Acompanhamentos', i.accompaniments)}${comp('Observações', i.observations)}</div><div>${moeda(dfValorItem(i))}</div></div>`).join('') || '<div class="suave">Nenhum item na origem.</div>'}</div>
       <div class="df-sec"><h3>Valores e pagamento</h3><div class="pares">${par('Subtotal', val(p.subtotal))}${par('Taxa de entrega', val(p.taxa_entrega))}${par('Total', val(p.total))}${par('Forma de pagamento', dfForma(p))}${par('Situação do pagamento', dfPgto(p))}${par('Troco para', p.troco_para)}${par('Enviar maquininha', p.enviar_maquininha == null ? '' : p.enviar_maquininha ? 'Sim' : 'Não')}${par('CPF na nota', dfCpf(p.cpf_nota))}</div></div>
       <div class="df-sec"><h3>Cliente</h3><div class="pares">${par('Nome', p.cliente_nome)}${par('Telefone', p.cliente_telefone)}${par('E-mail', p.cliente_email)}${par('CPF', dfCpf(p.cliente_cpf))}${par('Endereço do cadastro', p.cliente_endereco)}${par('Bairro', p.cliente_bairro)}${par('CEP', dfCep(p.cliente_cep))}${par('Cadastrado em', dfQuando(p.cliente_cadastrado_em))}</div></div>`});
 }
 function dfAjuda() {
-  abrirJanela({titulo: 'Sobre a tela Dom Francisco', larg: 560, corpo: `<h3>O que é</h3><div>Todas as retiradas e entregas do Dom Francisco. Clique num pedido para ver as informações completas.</div>
+  abrirJanela({titulo: 'Sobre a tela Dom Francisco', larg: 560, corpo: `<h3>O que é</h3><div>Todas as retiradas e entregas do Dom Francisco, em 2 visões. "Análise" mostra os números, o gráfico e os pratos. "Pedidos" mostra a lista: clique num pedido para ver as informações completas. Os filtros valem para as 2 visões, para o mapa e para o Excel.</div>
+    <h3>Filtros</h3><div>Filtro ligado tem contorno, o valor e um "x", que o tira. Filtro desligado fica neutro. "Período" é o dia em que o pedido foi feito. "Agendado para" é o dia da entrega ou da retirada. Sem filtro, a tela mostra todo o período com dados.</div>
     <h3>De onde vêm os dados</h3><div>Do sistema de pedidos do Dom Francisco. O painel só lê: nada muda lá.</div>
-    <h3>Quando são atualizados</h3><div>Sozinhos, de 15 em 15 minutos, mesmo com o computador do Bruno desligado. O atalho "Adriana Dom Francisco" também atualiza, na hora em que é aberto. A data e a hora da última atualização com sucesso ficam embaixo do título. Para ver os pedidos novos com a tela aberta, abra "Mais ações" e use "Atualizar". Se passar mais de 1 hora sem atualização com sucesso, a tela mostra um aviso.</div>
+    <h3>Quando são atualizados</h3><div>Sozinhos, de 15 em 15 minutos, mesmo com o computador do Bruno desligado. O atalho "Adriana Dom Francisco" também atualiza, na hora em que é aberto. A data e a hora da última atualização com sucesso ficam embaixo do título. Com a tela aberta, o painel busca os pedidos novos a cada 5 minutos, sem mudar os filtros. Se passar mais de 1 hora sem atualização com sucesso, a tela mostra um aviso.</div>
     <h3>${DF_FORA}</h3><div>O pedido foi apagado no sistema do Dom Francisco depois de ter sido lido. Ele continua guardado aqui, com a data em que deixou de aparecer.</div>
-    <h3>Totais e Excel</h3><div>Os totais somam os pedidos do filtro, também os cancelados e os que não estão mais na origem. O Excel leva os mesmos pedidos. Sem filtro, leva todos. As abas Clientes, Cardápio e Configurações vão sempre inteiras, sem filtro. Valor de configuração que parece senha ou chave fica oculto.</div>
+    <h3>Totais e Excel</h3><div>Os cancelados ficam fora de todos os números e têm um cartão próprio. Na lista e no Excel eles aparecem, com a situação. Os que não estão mais na origem continuam contados. O Excel leva os pedidos do filtro e a aba Análise. Sem filtro, leva todos. Célula sem dado diz o motivo. As abas Clientes, Cardápio e Configurações vão sempre inteiras, sem filtro. Valor de configuração que parece senha ou chave fica oculto.</div>
     <h3>Quem vê</h3><div>Só você. Os outros usuários do painel não veem esta tela nem os pedidos.</div>`});
 }
 
@@ -2191,23 +2583,29 @@ function dfAjuda() {
 const dfDia = iso => iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`) : null;
 const dfHora = ts => { if (!ts) return null; const o = dfPartes(ts); return new Date(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:${o.second}Z`); };   // hora de Brasília na célula
 const dfListar = l => (l || []).map(c => [...new Set([c.groupTitle, c.optionName])].filter(Boolean).join(': ') + (Number(c.price) ? ` (+ ${moeda(c.price)})` : '')).join(', ');
-const DF_XLS_PEDIDO = [['Nº do pedido', 'numero_pedido'], ['Situação', 'situacao', '', (_, p) => dfSit(p)], ['Agendado para', 'data_agendada', 'dia'], ['Hora agendada', 'hora_agendada'], ['Cliente', 'cliente_nome'], ['Telefone', 'cliente_telefone'],
-  ['E-mail', 'cliente_email'], ['CPF do cliente', 'cliente_cpf', '', v => dfCpf(v)], ['Itens', 'itens', '', (_, p) => dfItens(p)], ['Subtotal', 'subtotal', 'valor'], ['Taxa de entrega', 'taxa_entrega', 'valor'], ['Total', 'total', 'valor'],
-  ['Forma de pagamento', 'forma_pagamento', '', (_, p) => dfForma(p)], ['Situação do pagamento', 'situacao_pagamento', '', (_, p) => dfPgto(p)], ['Troco para', 'troco_para'], ['Enviar maquininha', 'enviar_maquininha'], ['CPF na nota', 'cpf_nota', '', v => dfCpf(v)],
-  ['Observação', 'observacao'], ['Loja', 'loja', '', v => dfTexto(v)], ['Endereço de entrega', 'endereco_entrega'], ['Endereço do cadastro', 'cliente_endereco'], ['Bairro', 'cliente_bairro'], ['CEP', 'cliente_cep', '', v => dfCep(v)],
-  ['Cliente cadastrado em', 'cliente_cadastrado_em', 'hora'], ['Pedido feito em', 'feito_em', 'hora'], ['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora'],
-  ['Código do pedido', 'id'], ['Código do cliente', 'cliente_origem_id'], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'], ['Registro como veio da origem', 'dados_origem', 'json'], ['Execução do leitor', 'execucao_id']];
-const DF_XLS_ITEM = [['Nº do pedido', x => x.p.numero_pedido], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => x.p.data_agendada, 'dia'], ['Cliente', x => x.p.cliente_nome], ['Item', x => x.i.name], ['Quantidade', x => x.i.quantity, 'qtd'],
-  ['Preço unitário', x => x.i.price, 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments)], ['Observações do item', x => dfListar(x.i.observations)], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id],
-  ['Linha no pedido', x => x.n, 'qtd'], ['Código do item', x => x.i.id], ['Imagem', x => x.i.image]];
-const DF_XLS_CONTROLE = [['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora'], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora']];
+/* 5º item da coluna: o que a célula diz quando a origem não tem o dado. Sempre o mesmo motivo por coluna; loja e endereço dependem do tipo. */
+const dfMotivo = t => () => t, DF_SEM = dfMotivo('não informado na origem'), DF_SEM_CLIENTE = dfMotivo('não informado pelo cliente'), DF_TROCADO = 'tipo trocado pela loja';
+const dfSemLoja = p => p.tipo === 'entrega' ? 'não se aplica: entrega' : p.endereco_entrega ? DF_TROCADO : 'não informado pela loja';           // retirada com endereço: era entrega e a loja trocou o tipo no site
+const dfSemEndereco = p => p.tipo === 'retirada' ? 'não se aplica: retirada' : p.loja ? DF_TROCADO : 'não informado pelo cliente';
+const DF_NUMEROS = [['Pedido', 'numero_painel', 'qtd', null, dfMotivo('número ainda não criado no banco')], ['Nº na loja', 'numero_pedido', '', null, dfMotivo(DF_SEM_NUMERO)]];
+const DF_XLS_PEDIDO = [...DF_NUMEROS, ['Situação', 'situacao', '', (_, p) => dfSit(p), DF_SEM], ['Agendado para', 'data_agendada', 'dia', null, dfMotivo('sem data na origem')], ['Hora agendada', 'hora_agendada', '', null, dfMotivo('sem hora na origem')], ['Cliente', 'cliente_nome', '', null, DF_SEM_CLIENTE], ['Telefone', 'cliente_telefone', '', null, DF_SEM_CLIENTE],
+  ['E-mail', 'cliente_email', '', null, DF_SEM_CLIENTE], ['CPF do cliente', 'cliente_cpf', '', v => dfCpf(v), DF_SEM_CLIENTE], ['Itens', 'itens', '', (_, p) => dfItens(p), dfMotivo('sem item na origem')], ['Subtotal', 'subtotal', 'valor', null, DF_SEM], ['Taxa de entrega', 'taxa_entrega', 'valor', null, DF_SEM], ['Total', 'total', 'valor', null, DF_SEM],
+  ['Forma de pagamento', 'forma_pagamento', '', (_, p) => dfForma(p), DF_SEM], ['Situação do pagamento', 'situacao_pagamento', '', (_, p) => dfPgto(p)], ['Troco para', 'troco_para', '', null, dfMotivo('sem troco')], ['Enviar maquininha', 'enviar_maquininha', '', null, DF_SEM], ['CPF na nota', 'cpf_nota', '', v => dfCpf(v), DF_SEM_CLIENTE],
+  ['Observação', 'observacao', '', null, dfMotivo('sem observação')], ['Loja', 'loja', '', v => dfTexto(v), dfSemLoja], ['Endereço de entrega', 'endereco_entrega', '', null, dfSemEndereco], ['Endereço do cadastro', 'cliente_endereco', '', null, DF_SEM_CLIENTE], ['Bairro', 'cliente_bairro', '', null, DF_SEM_CLIENTE], ['CEP', 'cliente_cep', '', v => dfCep(v), DF_SEM_CLIENTE],
+  ['Cliente cadastrado em', 'cliente_cadastrado_em', 'hora', null, DF_SEM], ['Pedido feito em', 'feito_em', 'hora'], ['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora', null, dfMotivo('está na origem')],
+  ['Código do pedido', 'id'], ['Código do cliente', 'cliente_origem_id', '', null, DF_SEM], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora'], ['Registro como veio da origem', 'dados_origem', 'json'], ['Execução do leitor', 'execucao_id']];
+const DF_XLS_ITEM = [['Pedido', x => x.p.numero_painel, 'qtd', DF_NUMEROS[0][4]], ['Nº na loja', x => x.p.numero_pedido, '', DF_NUMEROS[1][4]], ['Tipo', x => DF_TIPO[x.p.tipo]], ['Agendado para', x => x.p.data_agendada, 'dia', dfMotivo('sem data na origem')], ['Cliente', x => x.p.cliente_nome, '', DF_SEM_CLIENTE], ['Item', x => x.i.name], ['Categoria no cardápio', x => dfCategoria(x.i)], ['Quantidade', x => x.i.quantity, 'qtd'],
+  ['Preço unitário', x => x.i.price, 'valor'], ['Acompanhamentos', x => dfListar(x.i.accompaniments), '', dfMotivo('sem acompanhamento')], ['Observações do item', x => dfListar(x.i.observations), '', dfMotivo('sem observação')], ['Total do item', x => dfValorItem(x.i), 'valor'], ['Código do pedido', x => x.p.id],
+  ['Linha no pedido', x => x.n, 'qtd'], ['Código do item', x => x.i.id], ['Imagem', x => x.i.image, '', dfMotivo('sem imagem')]];
+const DF_XLS_CONTROLE = [['Está na origem', 'presente_na_origem', '', v => v ? 'Sim' : DF_FORA], ['Saiu da origem em', 'sumiu_em', 'hora', null, dfMotivo('está na origem')], ['Primeira leitura em', 'primeira_leitura_em', 'hora'], ['Atualizado em', 'atualizado_em', 'hora']];
 const DF_XLS_FIM = [['Registro como veio da origem', 'dados_origem', 'json'], ['Execução do leitor', 'execucao_id']];
-const DF_XLS_CLIENTE = [['Cliente', 'nome'], ['Telefone', 'telefone'], ['E-mail', 'email'], ['CPF', 'cpf', '', v => dfCpf(v)], ['Endereço', 'endereco'], ['Bairro', 'bairro'], ['CEP', 'cep', '', v => dfCep(v)], ['Cadastrado em', 'cadastrado_em', 'hora'],
+const DF_XLS_CLIENTE = [...[['Cliente', 'nome'], ['Telefone', 'telefone'], ['E-mail', 'email'], ['CPF', 'cpf', '', v => dfCpf(v)], ['Endereço', 'endereco'], ['Bairro', 'bairro'], ['CEP', 'cep', '', v => dfCep(v)]].map(([a, b, c = '', d = null]) => [a, b, c, d, DF_SEM_CLIENTE]), ['Cadastrado em', 'cadastrado_em', 'hora'],
   ['Alterado na origem em', 'alterado_na_origem_em', 'hora'], ['Código do cliente', 'usuario_id'], ['Código do cadastro', 'id'], ...DF_XLS_CONTROLE, ...DF_XLS_FIM];
 const dfGrupos = l => Array.isArray(l) ? l.map(g => `${g.title || 'sem título'}${g.required ? ' (obrigatório)' : ''}: ${(g.options || []).map(o => o.name + (Number(o.price) ? ` (+ ${moeda(o.price)})` : '')).join(', ')}`).join(' | ') : l;
-const DF_XLS_CARDAPIO = [['Registro', '_registro'], ['Categoria', '_categoria'], ['Item', '_item'], ['Descrição', 'descricao', 'longo'], ['Preço', 'preco', 'valor'], ['Disponível', 'disponivel'], ['Contém glúten', 'contem_gluten'], ['Contém lactose', 'contem_lactose'], ['Contém nozes', 'contem_nozes'],
-  ['Acompanhamentos', 'grupos_acompanhamento', 'longo', v => dfGrupos(v)], ['Observações do item', 'grupos_observacao', 'longo', v => dfGrupos(v)], ['Setores da cozinha', 'setores_cozinha', '', v => Array.isArray(v) ? v.join(', ') : v], ['Cliente escolhe a quantidade', 'escolhe_quantidade'], ['Ordem na lista', 'ordem', 'qtd'],
-  ['Endereço da imagem', 'imagem_url'], ['Criado na origem em', 'criado_em', 'hora'], ['Alterado na origem em', 'alterado_na_origem_em', 'hora'], ['Código', 'id'], ['Código da categoria', 'categoria_origem_id'], ...DF_XLS_CONTROLE, ...DF_XLS_FIM];
+const dfSemPrato = (t = 'não informado na origem') => x => x._registro === 'Categoria' ? 'não se aplica: categoria' : t;   // a linha da categoria não tem os campos do prato
+const DF_XLS_CARDAPIO = [['Registro', '_registro'], ['Categoria', '_categoria'], ['Item', '_item', '', null, dfSemPrato()], ['Descrição', 'descricao', 'longo', null, dfSemPrato('sem descrição')], ['Preço', 'preco', 'valor', null, dfSemPrato()], ['Disponível', 'disponivel', '', null, dfSemPrato()], ['Contém glúten', 'contem_gluten', '', null, dfSemPrato()], ['Contém lactose', 'contem_lactose', '', null, dfSemPrato()], ['Contém nozes', 'contem_nozes', '', null, dfSemPrato()],
+  ['Acompanhamentos', 'grupos_acompanhamento', 'longo', v => dfGrupos(v), dfSemPrato('sem acompanhamento')], ['Observações do item', 'grupos_observacao', 'longo', v => dfGrupos(v), dfSemPrato('sem observação')], ['Setores da cozinha', 'setores_cozinha', '', v => Array.isArray(v) ? v.join(', ') : v, dfSemPrato('sem setor')], ['Cliente escolhe a quantidade', 'escolhe_quantidade', '', null, dfSemPrato()], ['Ordem na lista', 'ordem', 'qtd'],
+  ['Endereço da imagem', 'imagem_url', '', null, dfSemPrato('sem imagem')], ['Criado na origem em', 'criado_em', 'hora'], ['Alterado na origem em', 'alterado_na_origem_em', 'hora'], ['Código', 'id'], ['Código da categoria', 'categoria_origem_id', '', null, dfSemPrato('sem categoria')], ...DF_XLS_CONTROLE, ...DF_XLS_FIM];
 const DF_XLS_CONFIG = [['Configuração', '_chave'], ['Valor', '_valor', 'longo'], ['Código do registro', 'id'], ...DF_XLS_CONTROLE, ['Execução do leitor', 'execucao_id']];
 /* Uma linha por categoria, seguida dos itens dela. Item sem categoria, ou de categoria que não foi lida, vai no fim. */
 function dfCardapio(cats, itens) {
@@ -2221,17 +2619,40 @@ function dfConfiguracoes(l) {
   const folhas = (v, c) => v && typeof v === 'object' && Object.keys(v).length ? Object.entries(v).flatMap(([k, x]) => folhas(x, Array.isArray(v) ? `${c}[${Number(k) + 1}]` : c ? `${c}.${k}` : k)) : [[c, v && typeof v === 'object' ? 'vazio' : v]];
   return l.flatMap(x => folhas(x.valores_visiveis, '').map(([_chave, _valor]) => ({...x, _chave, _valor})));
 }
+/* Aba Análise: os mesmos números da tela (dfAnalise e dfPorLugar), com os filtros ligados no alto. Quantidade, valor e parte são números. */
+function dfAbaAnalise(wb, l) {
+  const a = dfAnalise(l), g = dfPorLugar(l), na = 'não se aplica', ls = [], ate = a.de <= a.ate, B = `Pedidos feitos no período, sem os cancelados`;
+  const p = (assunto, item, n, unidade, base, como) => ls.push([assunto, item, n == null ? 'sem pedido no período' : n, unidade, base ? n / base : na, como]);
+  p('Resumo', 'Pedidos no período', a.n, 'pedidos', 0, B); p('Resumo', 'Retiradas', a.ret.length, 'pedidos', a.n, 'Parte dos pedidos do período'); p('Resumo', 'Entregas', a.ent.length, 'pedidos', a.n, 'Parte dos pedidos do período');
+  p('Resumo', 'Dias do período', a.dias, 'dias', 0, 'Todos os dias do calendário, do começo ao fim do período'); p('Resumo', 'Média de pedidos por dia', a.media, 'pedidos por dia', 0, 'Pedidos divididos pelos dias do período'); p('Resumo', 'Dias com pedido', a.com, 'dias', 0, 'Dias com 1 pedido ou mais'); p('Resumo', 'Média por dia com pedido', a.mediaCom, 'pedidos por dia', 0, 'Pedidos divididos pelos dias com pedido');
+  p('Resumo', 'Dias sem pedido', a.sem, 'dias', 0, 'Dias do período menos os dias com pedido'); p('Resumo', 'Soma dos pedidos', a.soma, 'reais', 0, 'Soma do total, com a taxa de entrega'); p('Resumo', 'Tíquete médio', a.tiquete, 'reais', 0, 'Soma dos pedidos dividida pela quantidade de pedidos');
+  p('Resumo', 'Cancelados, fora dos números', a.canc.n, 'pedidos', 0, 'Não entram em nenhum outro número desta aba'); p('Resumo', 'Valor dos cancelados, fora dos números', a.canc.soma, 'reais', 0, 'Não entra na soma dos pedidos');
+  const ex = (rot, x) => p('Dias', rot, x && x.n, 'pedidos', 0, x ? `${x.dias.length > 1 ? `${num(x.dias.length)} dias empatados: ` : ''}${x.dias.map(dataBR).join(', ')}` : 'sem pedido no período'); ex('Dia com mais pedidos', a.mais); ex('Dia com menos pedidos, entre os que tiveram pedido', a.menos);
+  a.semana.forEach(x => p('Dias da semana', x.rot, x.n, 'pedidos', a.n, 'Do que tem mais para o que tem menos')); a.turnos.slice().sort((x, y) => y.n - x.n).forEach(x => p('Turnos', x.rot, x.n, 'pedidos', a.n, `De ${x.a}h a ${x.b}h59, pela hora em que o pedido foi feito`)); a.horas.forEach(x => p('Horas', dfHoraTxt(x.h), x.n, 'pedidos', a.n, 'Pela hora em que o pedido foi feito, em Brasília')); a.meses.forEach(x => p('Meses', x.rot, x.n, 'pedidos', a.n, 'Do que tem mais para o que tem menos'));
+  a.pratos.forEach(x => { p('Pratos, quantidade', x.rot, x.qtd, 'unidades', a.unidades, `Categoria: ${x.cat}. Parte das unidades pedidas`); }); a.pratos.forEach(x => p('Pratos, pedidos em que aparece', x.rot, x.pedidos, 'pedidos', a.n, `Categoria: ${x.cat}`));
+  [...g.regioes, ...g.semRegiao].forEach(x => { p('Regiões, pedidos', x.rot, x.n, 'pedidos', g.n, 'Bairro do cadastro do cliente'); }); [...g.regioes, ...g.semRegiao].forEach(x => p('Regiões, valor', x.rot, x.soma, 'reais', g.soma, 'Parte da soma dos pedidos'));
+  if (ate) for (const k of ['ano', 'mes', 'semana', 'dia']) a.serie(k).forEach(x => p(`Pedidos por ${DF_GRAOS[k]}`, x.rot, x.n, 'pedidos', a.n, 'Na ordem do calendário'));
+  const ws = wb.addWorksheet('Análise', {views: [{state: 'frozen', ySplit: 6}]}), cab = ['Assunto', 'Item', 'Número', 'Unidade', 'Parte do total', 'Como é calculado'];
+  ws.columns = [30, 44, 16, 17, 15, 70].map(width => ({width, style: {alignment: {vertical: 'top', wrapText: true}}}));
+  const filtros = dfEtiquetas(), topo = ['Dom Francisco: análise dos pedidos', `Período: pedidos feitos de ${dataBR(a.de)} a ${dataBR(a.ate)}`, `Filtros ligados: ${filtros.length ? filtros.join('; ') : 'nenhum'}`, `Última atualização com sucesso: ${DF.ultima ? dfQuando(DF.ultima.finalizado_em) : 'ainda não houve'}`, 'Os cancelados ficam fora de todos os números, menos das 2 linhas que dizem "cancelados".'];
+  topo.forEach((x, i) => { const r = ws.addRow([cgLimpo(x)]); ws.mergeCells(i + 1, 1, i + 1, 6); r.getCell(1).numFmt = '@'; if (!i) r.font = {bold: true, size: 14}; });
+  const c = ws.addRow(cab); c.font = {bold: true}; c.height = 22; c.alignment = {vertical: 'middle'};
+  ls.forEach(x => { const r = ws.addRow(x.map(v => typeof v === 'string' ? cgLimpo(v) : v)); [1, 2, 4, 6].forEach(k => { r.getCell(k).numFmt = '@'; }); r.getCell(3).numFmt = x[3] === 'reais' ? XLS_FMT.valor : x[3] === 'pedidos por dia' ? '#,##0.00' : '#,##0.##'; if (Number.isInteger(x[2]) && x[3] !== 'reais' && x[3] !== 'pedidos por dia') r.getCell(3).numFmt = '#,##0'; r.getCell(5).numFmt = '0.0%'; [3, 5].forEach(k => { r.getCell(k).alignment = {vertical: 'top', horizontal: 'right'}; }); });
+  ws.autoFilter = {from: {row: 6, column: 1}, to: {row: 6 + ls.length, column: 6}};
+}
 function dfMontarExcel(ExcelJS, l, extra) {
   const wb = novaPlanilha(ExcelJS), cols = colunasDe(DF_XLS_PEDIDO, l, ['tipo']);   // o tipo é a própria aba
-  xlsAba(wb, 'Retiradas', cols, l.filter(p => p.tipo === 'retirada')); xlsAba(wb, 'Entregas', cols, l.filter(p => p.tipo === 'entrega'));
-  xlsAba(wb, 'Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map((i, n) => ({p, i, n: n + 1}))));
-  const internos = ['nome', 'valores_visiveis', 'chaves_ocultas'], aba = (nome, defs, linhas) => xlsAba(wb, nome, colunasDe(defs, linhas, internos), linhas);
+  const sem = 'não informado na origem';
+  xlsAba(wb, 'Retiradas', cols, l.filter(p => p.tipo === 'retirada'), sem); xlsAba(wb, 'Entregas', cols, l.filter(p => p.tipo === 'entrega'), sem);
+  xlsAba(wb, 'Itens', DF_XLS_ITEM, l.flatMap(p => (p.itens || []).map((i, n) => ({p, i, n: n + 1}))), sem);
+  const internos = ['nome', 'valores_visiveis', 'chaves_ocultas'], aba = (nome, defs, linhas) => xlsAba(wb, nome, colunasDe(defs, linhas, internos), linhas, sem);
   aba('Clientes', DF_XLS_CLIENTE, extra.clientes); aba('Cardápio', DF_XLS_CARDAPIO, dfCardapio(extra.categorias, extra.itens)); aba('Configurações', DF_XLS_CONFIG, dfConfiguracoes(extra.configuracoes));
+  dfAbaAnalise(wb, l);
   return wb;
 }
 async function dfExcel() {
   if (!ehAdriana()) return; if (!DF.pedidos) return aindaCarregando();
-  const l = dfFiltrados(), filtros = dfEtiquetas().map(x => x[1]); if (!l.length) return toast('Nenhum pedido para baixar com estes filtros.', 'erro');
+  const l = dfFiltrados(), filtros = dfEtiquetas(); if (!l.length) return toast('Nenhum pedido para baixar com estes filtros.', 'erro');
   toast('Gerando a planilha…');
   try {
     // o que a tela não usa só é lido aqui, na hora de gerar
@@ -2998,6 +3419,7 @@ const ACOES = {
   // tela, filtros e janela
   'pagina': d => { E.ini[d.k] = Math.max(0, Math.floor((E.ini[d.k] || 0) / d.por) + Number(d.d)) * Number(d.por); desenhar(); const b = $(`.vira[data-k="${d.k}"][data-d="${d.d}"]`); if (b && !b.disabled) b.focus({preventScroll: true}); },
   'painel': d => { E.painel[E.aba] = Number(d.n); desenhar(); }, 'mais': janelaMais, 'filtros': janelaFiltros, 'filtro': d => janelaFiltro(d.ch), 'limpar': limparFiltros, 'limpar-janela': () => { limparFiltros(); janelaFiltros(); },
+  'tirar-filtro': d => tirarFiltro(d.ch),
   'escolher': d => { aplicarFiltro(d.ch, d.v); concluirJanela(); }, 'kpi-ajuda': d => kpiAjuda(d.n), 'resumo': janelaResumo, 'tentar': () => recarregar(),
   'fechar': fecharJanela, 'voltar': () => voltarJanela(), 'confirmar-ok': () => voltarJanela(true), 'recarregar': recarregar, 'sair': sair, 'tema': alternarTema, 'minha-conta': minhaConta, 'trocar-senha': trocarSenha, 'salvar-senha': salvarSenha, 'de-novo-conexao': () => location.reload(),
   // hoje
@@ -3016,7 +3438,9 @@ const ACOES = {
   'pt-ver': d => verPersonal(d.id), 'pt-novo': () => verPersonal(null), 'pt-salvar': d => salvarPersonal(d.id || null), 'pt-avaliar': d => avaliarPersonal(d.id, d.v), 'pt-excluir': d => excluirPersonal(d.id), 'pt-tirar-ac': d => tirarAcadPt(d.ac), 'pt-importar': importarPersonais, 'pt-importar-ok': importarPersonaisOk, 'pt-exportar': exportarPersonais, 'pt-tirar-arq': d => { E.ptArqs.splice(Number(d.i), 1); desenharPrevPt(); },
   'pt-da-academia': d => { fecharJanela(); E.F.bodytech = {...filtrosNovos('bodytech'), academia: String(d.id)}; $('#busca').value = ''; E.painel.bodytech = 1; delete E.ini['bodytech.pe']; desenhar(); },
   // Dom Francisco
-  'df-ver': d => dfVer(d.id), 'df-ajuda': dfAjuda, 'df-excel': dfExcel,
+  'df-ver': d => dfVer(d.id), 'df-ajuda': dfAjuda, 'df-excel': dfExcel, 'df-mapa': dfMapa, 'df-explica': d => dfExplica(d.id), 'df-lista': d => dfLista(d.id),
+  'df-visao': d => { DF.visao = d.v; if (d.n != null) E.painel.domfrancisco = Number(d.n); desenhar(); }, 'df-grao': d => { DF.grao = d.v; desenhar(); }, 'df-bloco': (d, b) => { const i = b.previousElementSibling ? 1 : 0; DF.bloco = Number(d.v); desenhar(); const n = $$('.ah .vira')[i]; if (n) n.focus({preventScroll: true}); },
+  'df-op': d => { aplicarFiltro(d.ch, d.v); dfJanelaFiltros(); }, 'mp-op': d => mpOpcao(d.ch, d.v), 'mp-ir': d => mpIr(d.v), 'mp-tudo': () => { if (MP.map) mpEnquadrar(true); },
   // administração
   'ver-atividade': d => verAtividade(d.id), 'ver-exec': d => verExec(d.id), 'exportar-log': exportarLog, 'novo-usuario': novoUsuario, 'editar-usuario': d => editarUsuario(d.id), 'salvar-usuario': (d, b) => salvarUsuario(d.id, b), 'redefinir-senha': d => redefinirSenha(d.id), 'excluir-usuario': d => excluirUsuario(d.id),
   'gerar-senha': d => { const i = d.alvo ? $('#' + d.alvo) : $('#form-usuario [name=senha]'); i.value = gerarSenha(); i.select(); },
